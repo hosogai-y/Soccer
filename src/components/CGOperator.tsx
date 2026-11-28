@@ -24,7 +24,7 @@ import { useApplySubstitution } from '../utils/useSubstitution';
 import { OneShotMode, playerComments, playerPhotoUrl, buildPlayerOneShotPayload, buildStaffOneShotPayload } from '../utils/oneShotPayload';
 import { isPvMode, pvClear, pvOnSend, runOnAir } from '../utils/pv';
 import { BIG_PK_TELOP, SCORER_PK_TELOP } from '../utils/useBigScorePk';
-import { useBigScoreStatus, BIG_SCORE_STATUS_KEY } from '../utils/bigScoreStatus';
+import { useBigScoreStatus, useResetBigScoreStatus, BIG_SCORE_STATUS_KEY } from '../utils/bigScoreStatus';
 import { useVoiceActions } from '../utils/voice/voiceActions';
 
 // Profile 2 (プロ２) はユーザー要望により削除
@@ -1705,6 +1705,7 @@ function MatchTimerPanel() {
 
     // 前後半の選択ステート (GlobalTimerManagerと完全連動！)
     const [timerPeriod, setTimerPeriod] = useSyncedState<string>('match_timer_period', '前半');
+    const resetBigScoreStatus = useResetBigScoreStatus();
     const { record: recordLog } = useMatchLog();
 
     const [presetVal, setPresetVal] = useState("0");
@@ -1735,6 +1736,8 @@ function MatchTimerPanel() {
     // 前後半セレクト変更時（ON AIR 中なら前後半の画像だけ即時 UPDATE。時計には触れない）
     const handlePeriodChange = (newPeriod: string) => {
         setTimerPeriod(newPeriod);
+        // 大得点のステータスは「表示なし」に戻す
+        resetBigScoreStatus();
         // 当日操作ログに「後半開始」などを記録（同じ前後半の開始は1回だけ）
         recordLog({ type: 'period', event: `${newPeriod}開始`, period: newPeriod });
         if (timer.isVisible) {
@@ -1944,26 +1947,33 @@ function MatchupCardButtons() {
         id === 'cg.matchup_text' ? () => take(textTelop, MATCHUP_TEXT_TELOP, text) : id === 'cg.matchup_image' ? takeImage : undefined);
     const onAir = textTelop.isVisible || imageTelop.isVisible;
 
+    // 文字は従来の 1.75 倍（0.85→1.49 / 0.72→1.26 / 0.78→1.37rem）。ボタンは 2 行
+    const btnLabel = (kind: string) => (
+        <>
+            <span style={{ display: 'block', fontSize: '1.37rem', lineHeight: 1.15 }}>{kind}TAKE</span>
+            <span style={{ display: 'block', fontSize: '1.05rem', lineHeight: 1.15 }}>（対戦カード）</span>
+        </>
+    );
     return (
         <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                <span style={{ fontSize: '0.85rem', fontWeight: 'bold', color: '#ffd400', whiteSpace: 'nowrap' }}>🆚 対戦カード</span>
-                <span style={{ fontSize: '0.72rem', color: '#aaa', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}
-                    title={`${text['左チーム名']} 対 ${text['右チーム名']} / ${text['試合時間']}${card.title ? ` / ${card.title}` : ''}`}>
-                    {text['左チーム名'] || '-'} 対 {text['右チーム名'] || '-'}・{text['試合時間']}
-                </span>
-                {onAir && <span className="status-badge status-connected" style={{ padding: '1px 4px', fontSize: '0.6rem', marginLeft: 'auto' }}>ON AIR</span>}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+                <span style={{ fontSize: '1.49rem', fontWeight: 'bold', color: '#ffd400', whiteSpace: 'nowrap' }}>🆚 対戦カード</span>
+                {onAir && <span className="status-badge status-connected" style={{ padding: '2px 8px', fontSize: '0.9rem', marginLeft: 'auto' }}>ON AIR</span>}
+            </div>
+            <div style={{ fontSize: '1.26rem', fontWeight: 'bold', color: '#ddd', marginBottom: 8, lineHeight: 1.3, overflowWrap: 'anywhere' }}
+                title={`${text['左チーム名']} 対 ${text['右チーム名']} / ${text['試合時間']}${card.title ? ` / ${card.title}` : ''}`}>
+                {text['左チーム名'] || '-'} 対 {text['右チーム名'] || '-'}・{text['試合時間']}
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
-                <button className="btn btn-success" style={{ flex: 1, padding: '4px 6px', fontSize: '0.78rem', fontWeight: 'bold' }}
+                <button className="btn btn-success" style={{ flex: 1, minWidth: 0, padding: '8px 4px', fontWeight: 'bold', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap' }}
                     onClick={() => take(textTelop, MATCHUP_TEXT_TELOP, text)} title={card.title ? `タイトル: ${card.title}` : 'タイトルなし（Lineups で入力できます）'}>
-                    文字版 TAKE
+                    {btnLabel('文字')}
                 </button>
-                <button className="btn btn-success" style={{ flex: 1, padding: '4px 6px', fontSize: '0.78rem', fontWeight: 'bold' }}
+                <button className="btn btn-success" style={{ flex: 1, minWidth: 0, padding: '8px 4px', fontWeight: 'bold', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap' }}
                     onClick={takeImage} title={card.titleImage ? 'タイトル画像で送出' : 'タイトル画像が未設定です'}>
-                    画像版 TAKE
+                    {btnLabel('画像')}
                 </button>
-                <button className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: '0.78rem' }} onClick={hide}>
+                <button className="btn btn-secondary" style={{ padding: '8px 10px', fontSize: '1.2rem', flexShrink: 0 }} onClick={hide}>
                     HIDE
                 </button>
             </div>

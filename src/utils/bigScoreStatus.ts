@@ -6,7 +6,7 @@ import { useTelop } from './telop';
  * 大得点のステータス（得点の上に出す「前半終了」など）。
  * 大得点 / 大得点得点者 / 大得点PK / 大得点得点者PK テロップのキー「ステータス」（空なら出さない）。
  *
- * CG Operation の選択は「表示なし」（既定）と「終了表示」の 2 つ。
+ * CG Operation の選択は「表示なし」（既定）と「終了表示」の 2 つ。タイマーの前後半を変えると「表示なし」に戻る。
  * 終了表示のときの文言は、タイマーの前後半（match_timer_period）と大得点の得点から決める
  *   前半     → 前半終了
  *   後半     → 同点なら後半終了、どちらかが勝っていれば試合終了
@@ -28,6 +28,15 @@ export function autoBigScoreStatus(period: string, leftScore: string | number, r
         case '延長後半': return tied ? '延長後半終了' : '試合終了';
         default: return '前半終了';
     }
+}
+
+/**
+ * タイマーの前後半を変えたときに呼ぶ。大得点のステータスを「表示なし」に戻す
+ * （前半終了のまま後半に入る、などを防ぐ。送出中の大得点は BigScoreStatusSync がその場で消す）
+ */
+export function useResetBigScoreStatus() {
+    const [, setShow] = useSyncedState<boolean>(SHOW_STATE_KEY, false);
+    return () => setShow(false);
 }
 
 export function useBigScoreStatus() {

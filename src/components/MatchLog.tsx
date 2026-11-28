@@ -10,6 +10,7 @@ import {
 } from '../utils/matchLog';
 import { PeriodMinutes, inputToLogTime, logTimeToInput, logTimeLabel, periodLength, goalMinuteText } from '../utils/scorers';
 import { usePeriodMinutes } from '../utils/useScorerCg';
+import { useResetBigScoreStatus } from '../utils/bigScoreStatus';
 import { useMatchLog, playerFields, inPlayerFields } from '../utils/useMatchLog';
 import { TEAM_LINEUPS_KEY, TeamLineup, CLEARED_SUBBED_OUT } from '../utils/lineup';
 
@@ -31,11 +32,13 @@ export function useMatchReset() {
     const { entries, archives, saveEntries, saveArchives, writeScores, writeStatsFromLog } = useMatchLog();
     const [, setPlayers] = useSyncedState<Player[]>('roster', []);
     const [, setTimerState] = useSyncedState<TimerState | null>('match_timer_state', null);
-    const [, setTimerPeriod] = useSyncedState<string>('match_timer_period', '前半');
+    const [currentPeriod, setTimerPeriod] = useSyncedState<string>('match_timer_period', '前半');
     const timer = useTelop('タイマー');
+    const resetBigScoreStatus = useResetBigScoreStatus();
 
-    // 前後半を変える。ON AIR 中のタイマーには前後半の画像だけ反映（時計は GlobalTimerManager が送る）
+    // 前後半を変える（大得点のステータスは「表示なし」に戻す）。ON AIR 中のタイマーには前後半の画像だけ反映（時計は GlobalTimerManager が送る）
     const changePeriod = (period: string) => {
+        if (period !== (currentPeriod || '前半')) resetBigScoreStatus();
         setTimerPeriod(period);
         if (timer.isVisible) timer.update(buildTimerPeriodPayload(period));
     };

@@ -14122,6 +14122,40 @@ var ProjectExporter = class _ProjectExporter {
       reader.readAsDataURL(blob);
     });
   }
+  /** Every fontFamily value set anywhere in these nodes (text styles, and any nested style objects). */
+  static fontFamiliesIn(nodes) {
+    const out = /* @__PURE__ */ new Set();
+    const visit = (v) => {
+      if (!v || typeof v !== "object") return;
+      if (Array.isArray(v)) {
+        v.forEach(visit);
+        return;
+      }
+      for (const [k8, x] of Object.entries(v)) {
+        if (k8 === "fontFamily" && typeof x === "string" && x) out.add(x);
+        else visit(x);
+      }
+    };
+    visit(nodes);
+    return out;
+  }
+  /** Folder name a telop node is saved under. */
+  static telopFolderName(telopNode, telopId) {
+    return (telopNode.name || telopId).replace(/[\\/:*?"<>|]/g, "_").trim();
+  }
+  /** Folder names of every telop directly under the root plane, in save order. */
+  static telopFolderNames(doc) {
+    const planeNode = doc.nodesById[doc.rootId];
+    if (!planeNode || planeNode.type !== "plane") return [];
+    const names = [];
+    for (const telopId of planeNode.children) {
+      const telopNode = doc.nodesById[telopId];
+      if (telopNode && telopNode.type === "telop") {
+        names.push(_ProjectExporter.telopFolderName(telopNode, telopId));
+      }
+    }
+    return names;
+  }
   /**
    * Generate project files as an array of path and content
    */
@@ -14159,7 +14193,7 @@ var ProjectExporter = class _ProjectExporter {
       for (const telopId of planeNode.children) {
         const telopNode = doc.nodesById[telopId];
         if (telopNode && telopNode.type === "telop") {
-          const telopName = (telopNode.name || telopId).replace(/[\\/:*?"<>|]/g, "_").trim();
+          const telopName = _ProjectExporter.telopFolderName(telopNode, telopId);
           currentTelopNames.push(telopName);
           files.push({ path: `${telopName}/.telop_editor`, content: "" });
           const subNodes = {};
@@ -14338,8 +14372,16 @@ window.addEventListener('load', async () => {
     }
 });
 `;
+          const customCss = telopNode.customCss;
+          const authorCss = customCss ? _ProjectExporter.stripGeneratedFontFaces(customCss) : "";
+          const usedFamilies = _ProjectExporter.fontFamiliesIn(subNodes);
+          const authorCode = authorCss + "\n" + (telopNode.customJs || "");
+          const fontFiles = (customFonts2 || []).filter((f) => {
+            if (!FONT_FILE_REGEX.test(f)) return false;
+            const family = f.substring(0, f.lastIndexOf("."));
+            return usedFamilies.has(family) || authorCode.includes(family);
+          });
           let fontFaceRules = "";
-          const fontFiles = (customFonts2 || []).filter((f) => FONT_FILE_REGEX.test(f));
           if (fontFiles.length > 0) {
             const sortedFonts = [...new Set(fontFiles)].sort();
             fontFaceRules = sortedFonts.map((fontFile) => {
@@ -14355,8 +14397,7 @@ window.addEventListener('load', async () => {
 }`;
             }).join("\n") + "\n\n";
           }
-          const customCss = telopNode.customCss;
-          const cssContent = fontFaceRules + (customCss ? layerTelopBase(_ProjectExporter.stripGeneratedFontFaces(customCss)) : CSS_CONTENT);
+          const cssContent = fontFaceRules + (customCss ? layerTelopBase(authorCss) : CSS_CONTENT);
           files.push({ path: `${telopName}/${jsFileName}`, content: finalJs });
           files.push({ path: `${telopName}/${cssFileName}`, content: cssContent });
           const getStringHash = (str) => {
@@ -15503,7 +15544,17 @@ function readProject(dir) {
 }
 function customFonts(projectDir) {
   const fontsDir = path4.join(path4.dirname(projectDir), ".hub", "fonts");
-  return fs4.existsSync(fontsDir) ? fs4.readdirSync(fontsDir).filter((f) => FONT_FILE.test(f)) : [];
+  if (!fs4.existsSync(fontsDir)) return [];
+  const out = [];
+  const walkDir = (dir, rel) => {
+    for (const e of fs4.readdirSync(dir, { withFileTypes: true })) {
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) walkDir(path4.join(dir, e.name), r);
+      else if (FONT_FILE.test(e.name)) out.push(r);
+    }
+  };
+  walkDir(fontsDir, "");
+  return out;
 }
 function walk(sub, id) {
   const n = sub.nodesById[id];
