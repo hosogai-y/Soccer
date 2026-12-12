@@ -21,6 +21,21 @@ export type VoiceKeywordItem = {
     defaults: string[];      // 標準のキーワード
 };
 
+const TEAM_NOTE = 'チーム名と一緒に言う（例: 創成フォーメーション）。今そのチームがいる側で TAKE。「スタンバイ」で確認カード、「テイク」ですぐ TAKE';
+
+/**
+ * チーム名で指定する項目 → 左右それぞれの項目。
+ * 実行するときに、言ったチームが今 OA の左右どちらにいるかで選ぶ（サイドチェンジで左右が入れ替わっても正しいチームの CG が出る）
+ */
+export const TEAM_KEYWORD_ITEMS: Record<string, { left: string, right: string }> = {
+    'cg.formation_team': { left: 'cg.formation_left', right: 'cg.formation_right' },
+    'cg.subs_team': { left: 'cg.subs_left', right: 'cg.subs_right' }
+};
+
+/** チーム名で指定する項目に続けて言う言葉。スタンバイ = 確認カードで待つ / テイク = すぐ TAKE（どちらもなければ項目の設定どおり） */
+export const STANDBY_WORDS = ['スタンバイ', 'すたんばい', '準備', 'じゅんび'];
+export const TAKE_WORDS = ['テイク', 'ていく', 'TAKE', '送出', 'そうしゅつ'];
+
 /** CG グラフィックス一覧（キーワードで TAKE する CG） */
 export const VOICE_KEYWORD_CGS: VoiceKeywordItem[] = [
     { id: 'cg.big_score', group: 'cg', label: '大得点', telop: '大得点', note: '「得点者込みで送出」の設定とステータスに従う', defaults: ['大得点', 'だいとくてん', 'おおとくてん'] },
@@ -34,6 +49,9 @@ export const VOICE_KEYWORD_CGS: VoiceKeywordItem[] = [
     { id: 'cg.formation_right', group: 'cg', label: 'フォーメーション（右チーム）', telop: 'フォーメーション右', defaults: ['右フォーメーション', 'みぎふぉーめーしょん', 'みぎのふぉーめーしょん'] },
     { id: 'cg.subs_left', group: 'cg', label: '控え選手（左チーム）', telop: 'サブ下位置左', defaults: ['左控え', 'ひだりひかえ', 'ひだりのひかえ'] },
     { id: 'cg.subs_right', group: 'cg', label: '控え選手（右チーム）', telop: 'サブ下位置左', defaults: ['右控え', 'みぎひかえ', 'みぎのひかえ'] },
+    // チーム名で指定（「創成フォーメーション」）。言った時点でそのチームがいる側（OA 左/右）の項目を実行するので、サイドチェンジ後もそのまま使える
+    { id: 'cg.formation_team', group: 'cg', label: 'フォーメーション（チーム名で指定）', note: TEAM_NOTE, defaults: ['フォーメーション', 'ふぉーめーしょん'] },
+    { id: 'cg.subs_team', group: 'cg', label: '控え選手（チーム名で指定）', note: TEAM_NOTE, defaults: ['控え選手', 'ひかえせんしゅ', '控え', 'ひかえ'] },
     { id: 'cg.stats', group: 'cg', label: 'スタッツ', telop: 'スタッツ', defaults: ['スタッツ', 'すたっつ'] },
     { id: 'cg.weather', group: 'cg', label: '気象', telop: '気象', note: '入力済みの天候・気温・湿度で送出', defaults: ['気象', 'きしょう', 'てんき'] },
     { id: 'cg.pk_center', group: 'cg', label: 'PK（センター）', telop: 'PK', defaults: ['PK戦', 'ぴーけーせん', 'せんたーぴーけー'] },
@@ -92,7 +110,11 @@ const keyOf = (tokenizer: Tokenizer, s: string) => {
     return kanaKey(isKanaOnly(raw) ? raw : readingOf(tokenizer, raw));
 };
 
-export type KeywordHit = { item: VoiceKeywordItem, keyword: string, transcript: string, immediate: boolean };
+export type KeywordHit = {
+    item: VoiceKeywordItem, keyword: string, transcript: string, immediate: boolean,
+    // チーム名で指定する項目のとき: 言ったチームと、今そのチームがいる側
+    team?: string, side?: 'left' | 'right'
+};
 
 /** キーワードが話した言葉に含まれるか。表記（「CGクリア」）と読み（「シージークリア」）の両方で見る。長さ（長いほど優先） */
 export function keywordHitLength(transcript: string, keyword: string, tokenizer: Tokenizer): number {

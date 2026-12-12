@@ -8,11 +8,12 @@ import { useClearForTake, takeOrUpdate } from '../utils/cgExclusive';
 import { useMatchLog, playerFields } from '../utils/useMatchLog';
 import { playerComments, playerPhotoUrl, buildPlayerOneShotPayload, buildStaffOneShotPayload } from '../utils/oneShotPayload';
 import { teamColorSet } from '../utils/teamColor';
-import { loadReadingTokenizer } from '../utils/voice/reading';
+import { loadReadingTokenizer, readingOf } from '../utils/voice/reading';
+import { kanaKey } from '../utils/voice/kana';
 import { colorNameOf } from '../utils/voice/colorWords';
 import {
     VOICE_CGS, DEFAULT_VOICE_CG, voiceCgDef, VoiceCgId, VoiceCgAliases, VoiceTarget, VoiceParse,
-    prepareTargets, parseAlternatives
+    prepareTargets, parseAlternatives, findSide, SideWords
 } from '../utils/voice/voiceMatch';
 import {
     EngineKind, EngineState, SpeechEngine, createOnlineEngine, createOfflineEngine, onlineEngineAvailable, pickEngine
@@ -27,7 +28,8 @@ import { KEEP_ON_TAKE } from '../utils/cgExclusive';
 import { useBigScorePk } from '../utils/useBigScorePk';
 import { runVoiceAction } from '../utils/voice/voiceActions';
 import {
-    VOICE_KEYWORDS_KEY, VOICE_KEYWORD_CGS, KeywordHit, matchKeyword, parseKeywordSettings
+    VOICE_KEYWORDS_KEY, VOICE_KEYWORD_CGS, KeywordHit, matchKeyword, parseKeywordSettings,
+    TEAM_KEYWORD_ITEMS, STANDBY_WORDS, TAKE_WORDS, voiceKeywordItem, keywordHitLength
 } from '../utils/voice/voiceKeywords';
 
 /**
@@ -91,6 +93,10 @@ const parseAliases = (json: string | null | undefined): VoiceCgAliases => {
         return {};
     }
 };
+
+/** チーム名で指定したキーワードの表示名（「フォーメーション（札幌創成・左）」） */
+const teamHitLabel = (hit: KeywordHit) =>
+    `${hit.item.label.replace('（チーム名で指定）', '')}（${hit.team || '?'}・${hit.side === 'right' ? '右' : '左'}）`;
 
 const CARD_IMAGES: Record<'card_yellow1' | 'card_yellow2' | 'card_red', { img: string, cardType: string }> = {
     card_yellow1: { img: 'img/Yellow1_15.png', cardType: 'yellow1' },
@@ -195,6 +201,24 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
         };
     }, [teams, leftSchool, rightSchool, teamColorWords]);
 
+    // チーム名で指定するキーワード（「創成フォーメーション」）の、左右チームの呼び方。
+    // 1Shot と同じ呼び方（学校名・1Shot 表記・左右・チームカラー）に、小得点・大得点・フォーメーションの表記とその読みを足す。
+    // 左右は OA 左右チーム（leftSchool / rightSchool）なので、サイドチェンジ後は自動で入れ替わる
+    const teamSideWords = useMemo<SideWords>(() => {
+        const names = (school: string) => {
+            const cfg = teams.find(t => t.name === school);
+            const list = [school, cfg?.oneShotName, cfg?.smallScoreName, cfg?.bigScoreName, cfg?.formationTelopName]
+                .filter((w): w is string => !!w && !!w.trim()).map(w => w.replace(/[\s　]/g, ''));
+            const readings = tokenizer ? list.map(w => kanaKey(readingOf(tokenizer, w))).filter(k => k.length >= 2) : [];
+            return Array.from(new Set([...list, ...readings]));
+        };
+        return {
+            left: Array.from(new Set([...sideWords.left, ...names(leftSchool)])),
+            right: Array.from(new Set([...sideWords.right, ...names(rightSchool)])),
+            leftColors: sideWords.leftColors, rightColors: sideWords.rightColors
+        };
+    }, [teams, leftSchool, rightSchool, sideWords, tokenizer]);
+
     // 交代の背番号を選手にするための、チームごとのスタメン・控え（Lineups）
     const rosterOf = (side: 'left' | 'right'): SideRoster => ({
         starters: subTeams.startersOf(side),
@@ -209,33 +233,37 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
      * 戻り値は結果の説明（ログ用）
      */
     const runKeyword = (hit: KeywordHit): string => {
-        const { item } = hit;
-        if (runVoiceAction(item.id)) return `${item.label} を実行`;
+        // チーム名で指定する項目（フォーメーション・控え選手）は、言ったチームが今いる側の項目（左/右）で実行する
+        const pair = TEAM_KEYWORD_ITEMS[hit.item.id];
+        const item = pair && hit.side ? (voiceKeywordItem(pair[hit.side]) || hit.item) : hit.item;
+        const label = pair && hit.side ? teamHitLabel(hit) : item.label;
+        if (pair && !hit.side) return `⚠ ${label}: チーム名が分かりません`;
+        if (runVoiceAction(item.id)) return `${label} を実行`;
         if (item.id === 'cg.big_score_pk') {
             bigScorePk.take();
-            return `${item.label} を実行`;
+            return `${label} を実行`;
         }
         const entry = item.telop ? keywordTelops.find(t => t.name === item.telop) : undefined;
         if (entry) {
             const { telop, name } = entry;
             takeOrUpdate(telop, telop.data, KEEP_ON_TAKE.includes(name) ? undefined : () => clearForTake(name));
-            return `${item.label} を送出（今のデータのまま）`;
+            return `${label} を送出（今のデータのまま）`;
         }
         const why = item.id.startsWith('cmd.oneshot') ? '1Shot の選手を選んでください'
             : item.id === 'cmd.scorer_cut_change' ? '得点者込み・2 ページ以上のときだけ使えます'
             : '今の画面では使えません';
-        return `⚠ ${item.label}: ${why}`;
+        return `⚠ ${label}: ${why}`;
     };
 
     // 自動送出の ON/OFF と TAKE 処理（TAKE 処理は下で定義するので、定義したあとに入れる）
     const autoTakeRef = useRef<{ on: boolean, take: (p: Pending) => void }>({ on: false, take: () => {} });
-    const latest = useRef({ prepared, tokenizer, aliases, sideWords, onSelectPlayer, rosters, keywordSettings, runKeyword });
-    latest.current = { prepared, tokenizer, aliases, sideWords, onSelectPlayer, rosters, keywordSettings, runKeyword };
+    const latest = useRef({ prepared, tokenizer, aliases, sideWords, onSelectPlayer, rosters, keywordSettings, runKeyword, teamSideWords, leftSchool, rightSchool });
+    latest.current = { prepared, tokenizer, aliases, sideWords, onSelectPlayer, rosters, keywordSettings, runKeyword, teamSideWords, leftSchool, rightSchool };
 
     // ---------------------------------------------------------------- 認識結果 → 選択
     const handleFinal = useCallback((alternatives: string[]) => {
         setPartial('');
-        const { prepared, tokenizer, aliases, sideWords, onSelectPlayer, rosters, keywordSettings, runKeyword } = latest.current;
+        const { prepared, tokenizer, aliases, sideWords, onSelectPlayer, rosters, keywordSettings, runKeyword, teamSideWords, leftSchool, rightSchool } = latest.current;
         const text = alternatives[0] || '';
         const addLog = (result: string) => setLog(prev => [{ text, result, at: Date.now() }, ...prev].slice(0, 8));
 
@@ -254,7 +282,28 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
         }
 
         // Voice Keywords タブのキーワード（CG 名・操作コマンド）
-        const hit = matchKeyword(alternatives, keywordSettings, tokenizer);
+        let hit = matchKeyword(alternatives, keywordSettings, tokenizer);
+        if (hit && TEAM_KEYWORD_ITEMS[hit.item.id]) {
+            // チーム名で指定する項目: 言ったチームが今 OA の左右どちらにいるか（サイドチェンジ後もその時点の左右で決まる）
+            let side: 'left' | 'right' | null = null;
+            for (const alt of alternatives) {
+                const raw = (alt || '').normalize('NFKC').replace(/[\s　]/g, '').slice(-40);
+                if (!raw) continue;
+                side = findSide(raw, kanaKey(readingOf(tokenizer, raw)), teamSideWords).side;
+                if (side) break;
+            }
+            if (!side) {
+                setPending(null);
+                setCommand(null);
+                setKeywordHit(null);
+                addLog(`⚠ ${hit.item.label}: チーム名が聞き取れません（例: 「創成フォーメーション」「左控え」）`);
+                return;
+            }
+            // 「スタンバイ」→ 確認カードで待つ / 「テイク」→ すぐ TAKE / どちらもなければ項目の「確認なしで実行」の設定
+            const said = (words: string[]) => alternatives.some(alt => !!alt && words.some(w => keywordHitLength(alt, w, tokenizer) > 0));
+            const immediate = said(STANDBY_WORDS) ? false : said(TAKE_WORDS) ? true : hit.immediate;
+            hit = { ...hit, side, team: side === 'left' ? leftSchool : rightSchool, immediate };
+        }
         if (hit) {
             setPending(null);
             setCommand(null);
@@ -263,7 +312,7 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
                 addLog(`${runKeyword(hit)}（確認なし・「${hit.keyword}」）`);
             } else {
                 setKeywordHit(hit);
-                addLog(`${hit.item.label}（「${hit.keyword}」）→ 実行ボタンで実行`);
+                addLog(`${hit.side ? teamHitLabel(hit) : hit.item.label}（「${hit.keyword}」）→ 実行ボタンで実行`);
             }
             return;
         }
@@ -546,7 +595,7 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
                             <div className="flex-between" style={{ gap: 8, flexWrap: 'wrap' }}>
                                 <div>
                                     <div style={{ fontSize: '1.15rem', fontWeight: 'bold' }}>
-                                        {keywordHit.item.group === 'cg' ? '🎬 ' : '⚙ '}{keywordHit.item.label}
+                                        {keywordHit.item.group === 'cg' ? '🎬 ' : '⚙ '}{keywordHit.side ? teamHitLabel(keywordHit) : keywordHit.item.label}
                                         <span style={{ fontSize: '0.8rem', color: '#ffca28', marginLeft: 8 }}>{keywordHit.item.group === 'cg' ? 'CG TAKE' : '操作コマンド'}</span>
                                     </div>
                                     <div style={{ fontSize: '0.72rem', color: '#aaa' }}>「{keywordHit.transcript}」（キーワード「{keywordHit.keyword}」）</div>
