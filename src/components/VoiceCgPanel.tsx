@@ -37,7 +37,8 @@ import {
  * Voice Keywords タブで登録したキーワード（CG 名・操作コマンド）を言うと、その CG の TAKE・操作を確認カードの「実行」で行う
  * （「確認なしで実行」にした項目はすぐ実行する）。
  * - 手動モード: マイクを使わない（今までどおりの操作だけ）
- * - 音声優先モード: 聞き取った内容で選択を置き換える（下の 1Shot パネルの選手も合わせる）。送出は必ず TAKE ボタン
+ * - 音声優先モード: 聞き取った内容で選択を置き換える（下の 1Shot パネルの選手も合わせる）。送出は TAKE ボタン
+ *   （⚡ 自動送出 ON のときは、選んだ 1Shot / 1Shotカードをすぐ TAKE。2 番目の候補が近いときは確認カードで待つ）
  * モードは開くたびに手動操作から（読み込み直せば必ず操作できる状態に戻す）。認識エンジンは端末ごとの設定。CG のふりがなは共有。
  * 音声優先で待ち受けるのは同じブラウザの 1 タブだけ（マイクの奪い合いで認識が止まり続けないように）。
  */
@@ -120,6 +121,8 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
     // チームを言わなかった交代で使うチーム（直前に選んだ選手・交代のチーム）
     const lastSideRef = useRef<'left' | 'right'>('left');
     const [log, setLog] = useState<{ text: string, result: string, at: number }[]>([]);
+    // 自動送出: 音声優先で選んだ 1Shot / 1Shotカード を確認カードを待たずに TAKE する。開くたびに OFF から（意図しない送出を防ぐ）
+    const [autoTake, setAutoTake] = useState(false);
     const [showSettings, setShowSettings] = useState(false);
     const [lockBusy, setLockBusy] = useState(false); // 別のタブが音声優先を使っている
     const [stealNonce, setStealNonce] = useState(0); // 「このタブで使う」を押した回数（押すとほかのタブから引き取る）
@@ -224,6 +227,8 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
         return `⚠ ${item.label}: ${why}`;
     };
 
+    // 自動送出の ON/OFF と TAKE 処理（TAKE 処理は下で定義するので、定義したあとに入れる）
+    const autoTakeRef = useRef<{ on: boolean, take: (p: Pending) => void }>({ on: false, take: () => {} });
     const latest = useRef({ prepared, tokenizer, aliases, sideWords, onSelectPlayer, rosters, keywordSettings, runKeyword });
     latest.current = { prepared, tokenizer, aliases, sideWords, onSelectPlayer, rosters, keywordSettings, runKeyword };
 
@@ -273,10 +278,24 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
         if (target.kind === 'staff' && !voiceCgDef(cg).staffOk) cg = DEFAULT_VOICE_CG;
         setCommand(null);
         setKeywordHit(null);
-        setPending({ target, cg, parse, at: Date.now() });
+        const next: Pending = { target, cg, parse, at: Date.now() };
+        setPending(next);
         lastSideRef.current = target.side;
         if (target.player) onSelectPlayer(target.player.id);
-        setLog(prev => [{ text, result: `${target.label} / ${voiceCgDef(cg).label}`, at: Date.now() }, ...prev].slice(0, 8));
+
+        // 自動送出 ON: 確認カードを待たずに TAKE。ただし 2 番目の候補が同じくらい近いときは取り違えを防ぐため確認カードで待つ
+        let suffix = '';
+        const auto = autoTakeRef.current;
+        if (auto.on) {
+            const cands = parse.candidates;
+            const close = cands.length >= 2 && cands[0].score - cands[1].score < 0.05;
+            if (close) suffix = ' → 候補が近いので確認待ち（自動送出しない）';
+            else {
+                auto.take(next);
+                suffix = ' → 自動送出';
+            }
+        }
+        setLog(prev => [{ text, result: `${target.label} / ${voiceCgDef(cg).label}${suffix}`, at: Date.now() }, ...prev].slice(0, 8));
     }, []);
 
     // ---------------------------------------------------------------- エンジン
@@ -393,9 +412,9 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
 
     // ---------------------------------------------------------------- TAKE / Q登録（確認後）
     /** 確認中の 1Shot の送出内容（テロップ・データ・キューの名前・当日操作ログ） */
-    const pendingCg = (): { telopName: '1Shot' | '1Shotカード', payload: Record<string, any>, label: string, logEntries?: MatchLogDraft[] } | null => {
-        if (!pending) return null;
-        const { target, cg } = pending;
+    const pendingCg = (p: Pending | null = pending): { telopName: '1Shot' | '1Shotカード', payload: Record<string, any>, label: string, logEntries?: MatchLogDraft[] } | null => {
+        if (!p) return null;
+        const { target, cg } = p;
         const def = voiceCgDef(cg);
         if (target.player) {
             const player = target.player;
@@ -430,8 +449,9 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
         return null;
     };
 
-    const takePending = () => {
-        const cg = pendingCg();
+    // p: 自動送出のときは、聞き取った直後の確認カードの中身（state の pending はまだ変わっていない）
+    const takePending = (p: Pending | null = pending) => {
+        const cg = pendingCg(p);
         if (cg) {
             const telop = cg.telopName === '1Shot' ? oneShot : oneShotCard;
             telop.setData(cg.payload);
@@ -446,6 +466,8 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
         }
         setPending(null);
     };
+
+    autoTakeRef.current = { on: mode === 'voice' && autoTake, take: p => takePending(p) };
 
     // CG Queue List にストック（送出は TAKE NEXT。カードは送出したときに当日操作ログへ記録される）
     const registerPending = () => {
@@ -477,10 +499,18 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
                         <button className={`btn ${mode === 'manual' ? 'btn-primary' : 'btn-secondary'}`} style={{ padding: '4px 12px', borderRadius: 0, fontSize: '0.8rem' }} onClick={() => setMode('manual')} title="マイクを使わない（今までどおりの操作）">
                             手動操作
                         </button>
-                        <button className={`btn ${mode === 'voice' ? 'btn-success' : 'btn-secondary'}`} style={{ padding: '4px 12px', borderRadius: 0, fontSize: '0.8rem' }} onClick={() => setMode('voice')} title="聞き取った内容で選手と CG を選ぶ（送出は TAKE ボタン）">
+                        <button className={`btn ${mode === 'voice' ? 'btn-success' : 'btn-secondary'}`} style={{ padding: '4px 12px', borderRadius: 0, fontSize: '0.8rem' }} onClick={() => setMode('voice')} title="聞き取った内容で選手と CG を選ぶ（送出は TAKE ボタン。⚡ 自動送出 ON ならすぐ TAKE）">
                             音声優先
                         </button>
                     </div>
+                    <label
+                        style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.8rem', fontWeight: 'bold', cursor: mode === 'voice' ? 'pointer' : 'default',
+                            padding: '3px 8px', borderRadius: 6, border: `1px solid ${autoTake && mode === 'voice' ? '#ff5252' : 'rgba(255,255,255,0.15)'}`,
+                            background: autoTake && mode === 'voice' ? 'rgba(255,82,82,0.18)' : 'transparent', color: mode === 'voice' ? (autoTake ? '#ff8a80' : '#ccc') : '#666' }}
+                        title="ON: 音声優先で選んだ 1Shot / 1Shotカードを、確認カードを待たずに TAKE する（候補が近いときは確認カードで待つ）。音声優先のときだけ使え、開くたびに OFF に戻る">
+                        <input type="checkbox" checked={autoTake} disabled={mode !== 'voice'} onChange={e => setAutoTake(e.target.checked)} />
+                        ⚡ 自動送出{autoTake && mode === 'voice' ? ' ON' : ''}
+                    </label>
                     <select className="form-select" value={enginePref} onChange={e => setEnginePref(e.target.value as EnginePref)} style={{ width: 'auto', padding: '3px 6px', fontSize: '0.75rem' }} title="音声認識の方式（この端末だけの設定）">
                         <option value="auto">自動（ネットがあればオンライン）</option>
                         <option value="online" disabled={!onlineEngineAvailable()}>オンライン（ブラウザ）</option>
@@ -543,7 +573,7 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
                                     {ambiguous && <div style={{ fontSize: '0.75rem', color: '#ff9800', fontWeight: 'bold' }}>⚠ 同じくらい近い候補があります。ほかの候補も確認してください</div>}
                                 </div>
                                 <div style={{ display: 'flex', gap: 8 }}>
-                                    <button className="btn btn-success" style={{ padding: '8px 22px', fontWeight: 'bold', fontSize: '1rem' }} onClick={takePending}>
+                                    <button className="btn btn-success" style={{ padding: '8px 22px', fontWeight: 'bold', fontSize: '1rem' }} onClick={() => takePending()}>
                                         TAKE
                                     </button>
                                     <button className="btn btn-warning" style={{ padding: '8px 12px' }} onClick={registerPending} title="CG Queue List にストック（TAKE NEXT で送出）">
