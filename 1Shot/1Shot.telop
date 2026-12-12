@@ -8,10 +8,10 @@
     },
     "creator": "TelopEditor"
   },
-  "rootId": "n1_8afwgwu4z37j",
+  "rootId": "n1_a6tb7o1fpyv4",
   "nodesById": {
-    "n1_8afwgwu4z37j": {
-      "id": "n1_8afwgwu4z37j",
+    "n1_a6tb7o1fpyv4": {
+      "id": "n1_a6tb7o1fpyv4",
       "type": "telop",
       "x": 0,
       "y": 0,
@@ -24,19 +24,19 @@
       "skewY": 0,
       "opacity": 1,
       "children": [
-        "n1_yk536xilalr4",
-        "n1_8qhlengdrrew",
-        "n1_ec4owht57vm6",
-        "n1_3ieczx75gnjy",
-        "n1_ozwm1v2xe1h4",
-        "n1_58exbip2nho9",
-        "n1_uxur3m36j343",
-        "n1_t3k49bo2zrc8",
-        "n1_e4uv7jcb3xlk",
-        "n1_3ov9y0sa4e7v",
-        "n1_bwnccsb73ra3",
-        "n1_m265wwn21e8t",
-        "n1_77e2mur4h1v1"
+        "n1_lvp4d08lvpp7",
+        "n1_i69mmuw1ksph",
+        "n1_lkmar5f1s08a",
+        "n1_wp2avj6qk992",
+        "n1_i3encete2un3",
+        "n1_eostjy7wdmki",
+        "n1_d1bqrqci5g33",
+        "n1_gn7lbx87qz51",
+        "n1_ofp42mhbaqho",
+        "n1_sm0ofwsxys8a",
+        "n1_gocpb8uuf38v",
+        "n1_utl2alz6u6i1",
+        "n1_aaoxrxxbtx7m"
       ],
       "name": "1Shot",
       "visible": true,
@@ -45,8 +45,8 @@
       "effects": [],
       "parentId": "n1_66qrez29fp9f"
     },
-    "n1_yk536xilalr4": {
-      "id": "n1_yk536xilalr4",
+    "n1_lvp4d08lvpp7": {
+      "id": "n1_lvp4d08lvpp7",
       "type": "group",
       "x": 0,
       "y": 0,
@@ -71,12 +71,12 @@
         "height": 80
       },
       "children": [
-        "n1_2yfj4iow15ja"
+        "n1_ulu6dk0ssoam"
       ],
-      "parentId": "n1_8afwgwu4z37j"
+      "parentId": "n1_a6tb7o1fpyv4"
     },
-    "n1_2yfj4iow15ja": {
-      "id": "n1_2yfj4iow15ja",
+    "n1_ulu6dk0ssoam": {
+      "id": "n1_ulu6dk0ssoam",
       "type": "group",
       "x": 0,
       "y": 0,
@@ -95,16 +95,16 @@
       "effects": [],
       "domClass": "oneshot-lower",
       "children": [
-        "n1_2fc4bmay9qtp",
-        "n1_umfbmkpt38rj",
-        "n1_dbvvvfm56f0g",
-        "n1_tzx5ghg0svew",
-        "n1_dz2rr9jawzfl"
+        "n1_y0omv1gw2e8g",
+        "n1_kzql6zynfben",
+        "n1_8uab9bvidzhw",
+        "n1_qray679wkxah",
+        "n1_pjo8tt57ugkx"
       ],
-      "parentId": "n1_yk536xilalr4"
+      "parentId": "n1_lvp4d08lvpp7"
     },
-    "n1_2fc4bmay9qtp": {
-      "id": "n1_2fc4bmay9qtp",
+    "n1_y0omv1gw2e8g": {
+      "id": "n1_y0omv1gw2e8g",
       "type": "image",
       "x": 1286,
       "y": 929,
@@ -121,13 +121,13 @@
       "locked": false,
       "blendMode": "normal",
       "effects": [],
-      "assetId": "a1_w60fjvbuc1uw",
+      "assetId": "a1_6kteambaa47r",
       "width": 602,
       "height": 150,
-      "parentId": "n1_2yfj4iow15ja"
+      "parentId": "n1_ulu6dk0ssoam"
     },
-    "n1_umfbmkpt38rj": {
-      "id": "n1_umfbmkpt38rj",
+    "n1_kzql6zynfben": {
+      "id": "n1_kzql6zynfben",
       "type": "text",
       "x": 1359,
       "y": 1009,
@@ -183,10 +183,10 @@
         "operator": "equals",
         "value": "pro2"
       },
-      "parentId": "n1_2yfj4iow15ja"
+      "parentId": "n1_ulu6dk0ssoam"
     },
-    "n1_dbvvvfm56f0g": {
-      "id": "n1_dbvvvfm56f0g",
+    "n1_8uab9bvidzhw": {
+      "id": "n1_8uab9bvidzhw",
       "type": "text",
       "x": 1359,
       "y": 1009,
@@ -242,10 +242,10 @@
         "operator": "equals",
         "value": "pro2"
       },
-      "parentId": "n1_2yfj4iow15ja"
+      "parentId": "n1_ulu6dk0ssoam"
     },
-    "n1_tzx5ghg0svew": {
-      "id": "n1_tzx5ghg0svew",
+    "n1_qray679wkxah": {
+      "id": "n1_qray679wkxah",
       "type": "group",
       "x": 1614,
       "y": 1009,
@@ -263,9 +263,9 @@
       "blendMode": "normal",
       "effects": [],
       "children": [
-        "n1_ateaw4foxyc0",
-        "n1_8z192z00uogd",
-        "n1_9atn1qxr1abu"
+        "n1_cc2n12noxhqy",
+        "n1_vkgpnjn0v3ci",
+        "n1_6tovlhgl2fv3"
       ],
       "keyexp": "TOTALゴールグループ",
       "visibilityCondition": {
@@ -274,10 +274,10 @@
         "operator": "equals",
         "value": "total"
       },
-      "parentId": "n1_2yfj4iow15ja"
+      "parentId": "n1_ulu6dk0ssoam"
     },
-    "n1_ateaw4foxyc0": {
-      "id": "n1_ateaw4foxyc0",
+    "n1_cc2n12noxhqy": {
+      "id": "n1_cc2n12noxhqy",
       "type": "text",
       "x": -17,
       "y": 0,
@@ -327,10 +327,10 @@
       },
       "height": 33,
       "keyexp": "Total数値",
-      "parentId": "n1_tzx5ghg0svew"
+      "parentId": "n1_qray679wkxah"
     },
-    "n1_8z192z00uogd": {
-      "id": "n1_8z192z00uogd",
+    "n1_vkgpnjn0v3ci": {
+      "id": "n1_vkgpnjn0v3ci",
       "type": "text",
       "x": 25,
       "y": 0,
@@ -380,10 +380,10 @@
       },
       "height": 33,
       "keyexp": "ゴール(文字)",
-      "parentId": "n1_tzx5ghg0svew"
+      "parentId": "n1_qray679wkxah"
     },
-    "n1_9atn1qxr1abu": {
-      "id": "n1_9atn1qxr1abu",
+    "n1_6tovlhgl2fv3": {
+      "id": "n1_6tovlhgl2fv3",
       "type": "text",
       "x": -178,
       "y": 0,
@@ -433,10 +433,10 @@
       },
       "height": 33,
       "keyexp": "今大会通算(文字)",
-      "parentId": "n1_tzx5ghg0svew"
+      "parentId": "n1_qray679wkxah"
     },
-    "n1_dz2rr9jawzfl": {
-      "id": "n1_dz2rr9jawzfl",
+    "n1_pjo8tt57ugkx": {
+      "id": "n1_pjo8tt57ugkx",
       "type": "group",
       "x": 1477,
       "y": 1009,
@@ -454,8 +454,8 @@
       "blendMode": "normal",
       "effects": [],
       "children": [
-        "n1_t5mcatyrz9al",
-        "n1_ee53k4ply2dt"
+        "n1_vwv5ok2163td",
+        "n1_28nhqnqfdm9h"
       ],
       "keyexp": "TODAYゴールグループ",
       "visibilityCondition": {
@@ -464,10 +464,10 @@
         "operator": "equals",
         "value": "today"
       },
-      "parentId": "n1_2yfj4iow15ja"
+      "parentId": "n1_ulu6dk0ssoam"
     },
-    "n1_t5mcatyrz9al": {
-      "id": "n1_t5mcatyrz9al",
+    "n1_vwv5ok2163td": {
+      "id": "n1_vwv5ok2163td",
       "type": "text",
       "x": 0,
       "y": 0,
@@ -517,10 +517,10 @@
       },
       "height": 33,
       "keyexp": "Today's(文字)",
-      "parentId": "n1_dz2rr9jawzfl"
+      "parentId": "n1_pjo8tt57ugkx"
     },
-    "n1_ee53k4ply2dt": {
-      "id": "n1_ee53k4ply2dt",
+    "n1_28nhqnqfdm9h": {
+      "id": "n1_28nhqnqfdm9h",
       "type": "text",
       "x": 178,
       "y": 0,
@@ -570,10 +570,10 @@
       },
       "height": 33,
       "keyexp": "Today's数値",
-      "parentId": "n1_dz2rr9jawzfl"
+      "parentId": "n1_pjo8tt57ugkx"
     },
-    "n1_8qhlengdrrew": {
-      "id": "n1_8qhlengdrrew",
+    "n1_i69mmuw1ksph": {
+      "id": "n1_i69mmuw1ksph",
       "type": "group",
       "x": 0,
       "y": 0,
@@ -598,12 +598,12 @@
         "height": 91
       },
       "children": [
-        "n1_9g1ak4gp74bf"
+        "n1_g8tp400kooc4"
       ],
-      "parentId": "n1_8afwgwu4z37j"
+      "parentId": "n1_a6tb7o1fpyv4"
     },
-    "n1_9g1ak4gp74bf": {
-      "id": "n1_9g1ak4gp74bf",
+    "n1_g8tp400kooc4": {
+      "id": "n1_g8tp400kooc4",
       "type": "image",
       "x": 1286,
       "y": 929,
@@ -620,13 +620,13 @@
       "locked": false,
       "blendMode": "normal",
       "effects": [],
-      "assetId": "a1_w60fjvbuc1uw",
+      "assetId": "a1_6kteambaa47r",
       "width": 602,
       "height": 150,
-      "parentId": "n1_8qhlengdrrew"
+      "parentId": "n1_i69mmuw1ksph"
     },
-    "n1_ec4owht57vm6": {
-      "id": "n1_ec4owht57vm6",
+    "n1_lkmar5f1s08a": {
+      "id": "n1_lkmar5f1s08a",
       "type": "group",
       "x": 1336,
       "y": 957,
@@ -644,13 +644,13 @@
       "blendMode": "normal",
       "effects": [],
       "children": [
-        "n1_a2xb42a5k5ti",
-        "n1_zpctdtvukasg"
+        "n1_2pecitotclpg",
+        "n1_4kre6pdffwwf"
       ],
-      "parentId": "n1_8afwgwu4z37j"
+      "parentId": "n1_a6tb7o1fpyv4"
     },
-    "n1_a2xb42a5k5ti": {
-      "id": "n1_a2xb42a5k5ti",
+    "n1_2pecitotclpg": {
+      "id": "n1_2pecitotclpg",
       "type": "group",
       "x": 162,
       "y": -19,
@@ -668,16 +668,16 @@
       "blendMode": "normal",
       "effects": [],
       "children": [
-        "n1_ma7ch7blpbqg",
-        "n1_bo0da4vj0jsu",
-        "n1_z1grt5m3lyvp",
-        "n1_40xunzut1sw1",
-        "n1_vm754hjflnko"
+        "n1_f7s142opsl9s",
+        "n1_1xdxcva5ljlh",
+        "n1_x9aznlni78p9",
+        "n1_u14l7lss5ro8",
+        "n1_rob560qx48b5"
       ],
-      "parentId": "n1_ec4owht57vm6"
+      "parentId": "n1_lkmar5f1s08a"
     },
-    "n1_ma7ch7blpbqg": {
-      "id": "n1_ma7ch7blpbqg",
+    "n1_f7s142opsl9s": {
+      "id": "n1_f7s142opsl9s",
       "type": "rect",
       "x": -44.64734603858301,
       "y": -4,
@@ -717,10 +717,10 @@
         "targetKeyexp": "ColorEdge",
         "operator": "not_empty"
       },
-      "parentId": "n1_a2xb42a5k5ti"
+      "parentId": "n1_2pecitotclpg"
     },
-    "n1_bo0da4vj0jsu": {
-      "id": "n1_bo0da4vj0jsu",
+    "n1_1xdxcva5ljlh": {
+      "id": "n1_1xdxcva5ljlh",
       "type": "rect",
       "x": 18.35265396141699,
       "y": -4,
@@ -760,10 +760,10 @@
         "targetKeyexp": "ColorEdge",
         "operator": "not_empty"
       },
-      "parentId": "n1_a2xb42a5k5ti"
+      "parentId": "n1_2pecitotclpg"
     },
-    "n1_z1grt5m3lyvp": {
-      "id": "n1_z1grt5m3lyvp",
+    "n1_x9aznlni78p9": {
+      "id": "n1_x9aznlni78p9",
       "type": "rect",
       "x": -38.64734603858301,
       "y": -4,
@@ -799,10 +799,10 @@
         "cornerRadius": 0
       },
       "domId": "TeamColor",
-      "parentId": "n1_a2xb42a5k5ti"
+      "parentId": "n1_2pecitotclpg"
     },
-    "n1_40xunzut1sw1": {
-      "id": "n1_40xunzut1sw1",
+    "n1_u14l7lss5ro8": {
+      "id": "n1_u14l7lss5ro8",
       "type": "rect",
       "x": -10.14734603858301,
       "y": -4,
@@ -837,10 +837,10 @@
         ],
         "cornerRadius": 0
       },
-      "parentId": "n1_a2xb42a5k5ti"
+      "parentId": "n1_2pecitotclpg"
     },
-    "n1_vm754hjflnko": {
-      "id": "n1_vm754hjflnko",
+    "n1_rob560qx48b5": {
+      "id": "n1_rob560qx48b5",
       "type": "rect",
       "x": -38.64734603858301,
       "y": -4,
@@ -912,10 +912,10 @@
         ],
         "cornerRadius": 0
       },
-      "parentId": "n1_a2xb42a5k5ti"
+      "parentId": "n1_2pecitotclpg"
     },
-    "n1_zpctdtvukasg": {
-      "id": "n1_zpctdtvukasg",
+    "n1_4kre6pdffwwf": {
+      "id": "n1_4kre6pdffwwf",
       "type": "text",
       "x": 149,
       "y": 22,
@@ -965,10 +965,10 @@
       },
       "height": 24,
       "keyexp": "TeamColor",
-      "parentId": "n1_ec4owht57vm6"
+      "parentId": "n1_lkmar5f1s08a"
     },
-    "n1_3ieczx75gnjy": {
-      "id": "n1_3ieczx75gnjy",
+    "n1_wp2avj6qk992": {
+      "id": "n1_wp2avj6qk992",
       "type": "image",
       "x": 1286,
       "y": 887,
@@ -985,13 +985,13 @@
       "locked": false,
       "blendMode": "normal",
       "effects": [],
-      "assetId": "a1_3hqtspgv137i",
+      "assetId": "a1_47pqb30wz1gb",
       "width": 602,
       "height": 60,
-      "parentId": "n1_8afwgwu4z37j"
+      "parentId": "n1_a6tb7o1fpyv4"
     },
-    "n1_ozwm1v2xe1h4": {
-      "id": "n1_ozwm1v2xe1h4",
+    "n1_i3encete2un3": {
+      "id": "n1_i3encete2un3",
       "type": "image",
       "x": 1888,
       "y": 886,
@@ -1008,13 +1008,13 @@
       "locked": false,
       "blendMode": "normal",
       "effects": [],
-      "assetId": "a1_3hqtspgv137i",
+      "assetId": "a1_47pqb30wz1gb",
       "width": 602,
       "height": 60,
-      "parentId": "n1_8afwgwu4z37j"
+      "parentId": "n1_a6tb7o1fpyv4"
     },
-    "n1_58exbip2nho9": {
-      "id": "n1_58exbip2nho9",
+    "n1_eostjy7wdmki": {
+      "id": "n1_eostjy7wdmki",
       "type": "text",
       "x": 1456,
       "y": 939,
@@ -1080,10 +1080,10 @@
       },
       "height": 65,
       "keyexp": "背番号",
-      "parentId": "n1_8afwgwu4z37j"
+      "parentId": "n1_a6tb7o1fpyv4"
     },
-    "n1_uxur3m36j343": {
-      "id": "n1_uxur3m36j343",
+    "n1_d1bqrqci5g33": {
+      "id": "n1_d1bqrqci5g33",
       "type": "text",
       "x": 1381,
       "y": 944,
@@ -1133,10 +1133,10 @@
       },
       "height": 49,
       "keyexp": "ポジション",
-      "parentId": "n1_8afwgwu4z37j"
+      "parentId": "n1_a6tb7o1fpyv4"
     },
-    "n1_t3k49bo2zrc8": {
-      "id": "n1_t3k49bo2zrc8",
+    "n1_gn7lbx87qz51": {
+      "id": "n1_gn7lbx87qz51",
       "type": "text",
       "x": 1524,
       "y": 950,
@@ -1186,10 +1186,10 @@
       },
       "height": 42,
       "keyexp": "氏名",
-      "parentId": "n1_8afwgwu4z37j"
+      "parentId": "n1_a6tb7o1fpyv4"
     },
-    "n1_e4uv7jcb3xlk": {
-      "id": "n1_e4uv7jcb3xlk",
+    "n1_ofp42mhbaqho": {
+      "id": "n1_ofp42mhbaqho",
       "type": "group",
       "x": 1322,
       "y": 900,
@@ -1207,18 +1207,18 @@
       "blendMode": "normal",
       "effects": [],
       "children": [
-        "n1_ogi6v8qpi9pr",
-        "n1_c4414xo188ik",
-        "n1_07wnbrbl188c",
-        "n1_5h4iobz5q0wz",
-        "n1_6rwkb2rt6cu0",
-        "n1_pvlo9711lc6k",
-        "n1_hxfctk1ssdgs"
+        "n1_o8dt4dbvcnhs",
+        "n1_6zmafvfbrcbr",
+        "n1_rujga9u9z4f2",
+        "n1_59knozyxwzit",
+        "n1_pjcywmwt0a93",
+        "n1_iaxo0eczx3vz",
+        "n1_0iih4zlc5iug"
       ],
-      "parentId": "n1_8afwgwu4z37j"
+      "parentId": "n1_a6tb7o1fpyv4"
     },
-    "n1_ogi6v8qpi9pr": {
-      "id": "n1_ogi6v8qpi9pr",
+    "n1_o8dt4dbvcnhs": {
+      "id": "n1_o8dt4dbvcnhs",
       "type": "text",
       "x": 0,
       "y": 0,
@@ -1268,10 +1268,10 @@
       },
       "height": 32,
       "keyexp": "所属",
-      "parentId": "n1_e4uv7jcb3xlk"
+      "parentId": "n1_ofp42mhbaqho"
     },
-    "n1_c4414xo188ik": {
-      "id": "n1_c4414xo188ik",
+    "n1_6zmafvfbrcbr": {
+      "id": "n1_6zmafvfbrcbr",
       "type": "text",
       "x": 184,
       "y": -3,
@@ -1321,10 +1321,10 @@
       },
       "height": 42,
       "keyexp": "学年",
-      "parentId": "n1_e4uv7jcb3xlk"
+      "parentId": "n1_ofp42mhbaqho"
     },
-    "n1_07wnbrbl188c": {
-      "id": "n1_07wnbrbl188c",
+    "n1_rujga9u9z4f2": {
+      "id": "n1_rujga9u9z4f2",
       "type": "text",
       "x": 216,
       "y": -3,
@@ -1374,10 +1374,10 @@
       },
       "height": 42,
       "keyexp": "学年単位",
-      "parentId": "n1_e4uv7jcb3xlk"
+      "parentId": "n1_ofp42mhbaqho"
     },
-    "n1_5h4iobz5q0wz": {
-      "id": "n1_5h4iobz5q0wz",
+    "n1_59knozyxwzit": {
+      "id": "n1_59knozyxwzit",
       "type": "text",
       "x": 320,
       "y": -3,
@@ -1433,10 +1433,10 @@
         "operator": "equals",
         "value": "0"
       },
-      "parentId": "n1_e4uv7jcb3xlk"
+      "parentId": "n1_ofp42mhbaqho"
     },
-    "n1_6rwkb2rt6cu0": {
-      "id": "n1_6rwkb2rt6cu0",
+    "n1_pjcywmwt0a93": {
+      "id": "n1_pjcywmwt0a93",
       "type": "text",
       "x": 263,
       "y": -3,
@@ -1492,10 +1492,10 @@
         "operator": "equals",
         "value": "0"
       },
-      "parentId": "n1_e4uv7jcb3xlk"
+      "parentId": "n1_ofp42mhbaqho"
     },
-    "n1_pvlo9711lc6k": {
-      "id": "n1_pvlo9711lc6k",
+    "n1_iaxo0eczx3vz": {
+      "id": "n1_iaxo0eczx3vz",
       "type": "text",
       "x": 423,
       "y": -6,
@@ -1551,10 +1551,10 @@
         "operator": "equals",
         "value": "0"
       },
-      "parentId": "n1_e4uv7jcb3xlk"
+      "parentId": "n1_ofp42mhbaqho"
     },
-    "n1_hxfctk1ssdgs": {
-      "id": "n1_hxfctk1ssdgs",
+    "n1_0iih4zlc5iug": {
+      "id": "n1_0iih4zlc5iug",
       "type": "text",
       "x": 381,
       "y": -3,
@@ -1610,10 +1610,10 @@
         "operator": "equals",
         "value": "0"
       },
-      "parentId": "n1_e4uv7jcb3xlk"
+      "parentId": "n1_ofp42mhbaqho"
     },
-    "n1_3ov9y0sa4e7v": {
-      "id": "n1_3ov9y0sa4e7v",
+    "n1_sm0ofwsxys8a": {
+      "id": "n1_sm0ofwsxys8a",
       "type": "image",
       "x": 1304,
       "y": 939,
@@ -1630,13 +1630,13 @@
       "locked": false,
       "blendMode": "normal",
       "effects": [],
-      "assetId": "a1_8vswf21bui7l",
+      "assetId": "a1_xudqfkl14rae",
       "width": 84,
       "height": 57,
-      "parentId": "n1_8afwgwu4z37j"
+      "parentId": "n1_a6tb7o1fpyv4"
     },
-    "n1_bwnccsb73ra3": {
-      "id": "n1_bwnccsb73ra3",
+    "n1_gocpb8uuf38v": {
+      "id": "n1_gocpb8uuf38v",
       "type": "image",
       "x": 1097.3127164191292,
       "y": 810.1972035133927,
@@ -1653,7 +1653,7 @@
       "locked": false,
       "blendMode": "normal",
       "effects": [],
-      "assetId": "a1_tko7l1qzxu82",
+      "assetId": "a1_giwpkgzlc2oa",
       "width": 205,
       "height": 240,
       "keyexp": "顔写真",
@@ -1662,10 +1662,10 @@
         "targetKeyexp": "顔写真",
         "operator": "not_empty"
       },
-      "parentId": "n1_8afwgwu4z37j"
+      "parentId": "n1_a6tb7o1fpyv4"
     },
-    "n1_m265wwn21e8t": {
-      "id": "n1_m265wwn21e8t",
+    "n1_utl2alz6u6i1": {
+      "id": "n1_utl2alz6u6i1",
       "type": "text",
       "x": 0,
       "y": 0,
@@ -1705,10 +1705,10 @@
         ]
       },
       "keyexp": "mode",
-      "parentId": "n1_8afwgwu4z37j"
+      "parentId": "n1_a6tb7o1fpyv4"
     },
-    "n1_77e2mur4h1v1": {
-      "id": "n1_77e2mur4h1v1",
+    "n1_aaoxrxxbtx7m": {
+      "id": "n1_aaoxrxxbtx7m",
       "type": "text",
       "x": 0,
       "y": 0,
@@ -1748,49 +1748,49 @@
         ]
       },
       "keyexp": "役職表示",
-      "parentId": "n1_8afwgwu4z37j"
+      "parentId": "n1_a6tb7o1fpyv4"
     }
   },
   "assets": {
-    "a1_3hqtspgv137i": {
-      "id": "a1_3hqtspgv137i",
+    "a1_47pqb30wz1gb": {
+      "id": "a1_47pqb30wz1gb",
       "kind": "image",
       "name": "HD2D_S01_ZabuTeam.png",
       "src": "img/HD2D_S01_ZabuTeam.png",
       "width": 602,
       "height": 60,
       "groupId": null,
-      "ownerId": "n1_8afwgwu4z37j"
+      "ownerId": "n1_a6tb7o1fpyv4"
     },
-    "a1_8vswf21bui7l": {
-      "id": "a1_8vswf21bui7l",
-      "kind": "image",
-      "name": "HD2D_S00_MarkHighSchool.png",
-      "src": "img/HD2D_S00_MarkHighSchool.png",
-      "width": 84,
-      "height": 57,
-      "groupId": null,
-      "ownerId": "n1_8afwgwu4z37j"
-    },
-    "a1_tko7l1qzxu82": {
-      "id": "a1_tko7l1qzxu82",
-      "kind": "image",
-      "name": "17 小林　龍之介抜き.png",
-      "src": "img/17 小林　龍之介抜き.png",
-      "width": 205,
-      "height": 240,
-      "groupId": null,
-      "ownerId": "n1_8afwgwu4z37j"
-    },
-    "a1_w60fjvbuc1uw": {
-      "id": "a1_w60fjvbuc1uw",
+    "a1_6kteambaa47r": {
+      "id": "a1_6kteambaa47r",
       "kind": "image",
       "name": "HD2D_S01_Base1.png",
       "src": "img/HD2D_S01_Base1.png",
       "width": 602,
       "height": 150,
       "groupId": null,
-      "ownerId": "n1_8afwgwu4z37j"
+      "ownerId": "n1_a6tb7o1fpyv4"
+    },
+    "a1_giwpkgzlc2oa": {
+      "id": "a1_giwpkgzlc2oa",
+      "kind": "image",
+      "name": "17 小林　龍之介抜き.png",
+      "src": "img/17 小林　龍之介抜き.png",
+      "width": 205,
+      "height": 240,
+      "groupId": null,
+      "ownerId": "n1_a6tb7o1fpyv4"
+    },
+    "a1_xudqfkl14rae": {
+      "id": "a1_xudqfkl14rae",
+      "kind": "image",
+      "name": "HD2D_S00_MarkHighSchool.png",
+      "src": "img/HD2D_S00_MarkHighSchool.png",
+      "width": 84,
+      "height": 57,
+      "groupId": null,
+      "ownerId": "n1_a6tb7o1fpyv4"
     }
   },
   "assetGroups": {}

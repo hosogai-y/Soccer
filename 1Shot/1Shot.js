@@ -114,6 +114,21 @@ window.addEventListener('telopRendered', (e) => {
         if (!node || !oldEl || !oldEl.parentNode) return;
         try {
             const parent = node.parentId ? doc.nodesById[node.parentId] : null;
+            /* staff-layout: purge stale defs */
+            const syncText = nid => {
+                const n = doc.nodesById[nid];
+                if (!n) return;
+                if (n.type === 'text' && n.keyexp && values[n.keyexp] !== undefined && values[n.keyexp] !== null) n.text = String(values[n.keyexp]);
+                (n.children || []).forEach(syncText);
+            };
+            syncText(id);
+            const defsRoot = app.firstChild;
+            if (defsRoot && defsRoot.querySelectorAll) {
+                Array.from(defsRoot.querySelectorAll('[id]')).forEach(def => {
+                    const did = def.id;
+                    if (did.endsWith('-' + id) || did.indexOf('-' + id + '-') >= 0) def.remove();
+                });
+            }
             const newEl = window.createNode(id, undefined, !!parent && parent.type === 'telop');
             if (!newEl) return;
             oldEl.parentNode.replaceChild(newEl, oldEl);

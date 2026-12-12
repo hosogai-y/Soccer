@@ -138,8 +138,38 @@ window.addEventListener('telopRendered', (e) => {
 ${MARK_END}
 `;
 
+// ---- customJs: スタッフ表示で作り直すノードの古い defs を消す ----
+// 役職（ポジション）・ザブトンを createNode で作り直すと、マスク・フィルターなどの defs が同じ id でもう 1 つ増える。
+// url(#id) は最初の（古い配置・古い文字の）defs を使うため、役職の縁取りがずれて文字が重なったように見える。
+// 作り直す前に、そのノードの defs（id に -<ノードID>- / -<ノードID> を含むもの）を消す。
+const STAFF_DEFS_MARK = '/* staff-layout: purge stale defs */';
+const STAFF_RECREATE = "            const newEl = window.createNode(id, undefined, !!parent && parent.type === 'telop');";
+// TelopHub の OnAir / Preview の更新は画面の文字だけ書き換え、telopDoc の文字は前の値（例: GK）のまま残ることがある。
+// 作り直しは telopDoc から描くので、白い塗りの層に前の役職が出て、縁取りの層だけ新しい役職になる。
+// 作り直す前に、そのノードと子ノードの文字を今回届いたデータ（values）に合わせる。
+const STAFF_PURGE_JS = `            ${STAFF_DEFS_MARK}
+            const syncText = nid => {
+                const n = doc.nodesById[nid];
+                if (!n) return;
+                if (n.type === 'text' && n.keyexp && values[n.keyexp] !== undefined && values[n.keyexp] !== null) n.text = String(values[n.keyexp]);
+                (n.children || []).forEach(syncText);
+            };
+            syncText(id);
+            const defsRoot = app.firstChild;
+            if (defsRoot && defsRoot.querySelectorAll) {
+                Array.from(defsRoot.querySelectorAll('[id]')).forEach(def => {
+                    const did = def.id;
+                    if (did.endsWith('-' + id) || did.indexOf('-' + id + '-') >= 0) def.remove();
+                });
+            }
+`;
+
 if (t.raw?.customJs) {
     let js = t.raw.customJs;
+    if (!js.includes(STAFF_DEFS_MARK)) {
+        if (!js.includes(STAFF_RECREATE)) throw new Error('customJs にスタッフ表示の createNode が見つかりません');
+        js = js.replace(STAFF_RECREATE, STAFF_PURGE_JS + STAFF_RECREATE);
+    }
     const s = js.indexOf(MARK_START);
     const e = js.indexOf(MARK_END);
     if (s >= 0 && e > s) js = js.slice(0, s) + js.slice(e + MARK_END.length + 1);
