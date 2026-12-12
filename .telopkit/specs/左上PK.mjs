@@ -1184,6 +1184,30 @@ export default {
           }
         },
         {
+          // PK戦のタイトル（センターPKのベースにある「PK戦」を切り出したもの）。学校名の列の上、回の番号の左
+          "type": "image",
+          "name": "PK戦タイトル",
+          "src": "assets/HD2D_P09_PKTitle.png",
+          "raw": {
+            "x": 52,
+            "y": 23,
+            "width": 104,
+            "height": 38,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "skewX": 0,
+            "skewY": 0,
+            "opacity": 1,
+            "visible": true,
+            "locked": false,
+            "blendMode": "normal",
+            "effects": []
+          }
+        },
+        {
           "type": "text",
           "name": "6回目表示",
           "key": "6回目表示",
