@@ -39,13 +39,14 @@ export default function WeatherStatsSubControl() {
         rightRed: '0'
     });
 
-    // 小得点とリンクしているチーム名・得点
-    const leftTeamName = smallScoreTelop.data['左チーム名'] || bigScoreTelop.data['左チーム名'] || '北海';
-    const rightTeamName = smallScoreTelop.data['右チーム名'] || bigScoreTelop.data['右チーム名'] || '帯広北';
-    const leftScore = smallScoreTelop.data['左チーム得点'] || bigScoreTelop.data['左チーム得点'] || '0';
-    const rightScore = smallScoreTelop.data['右チーム得点'] || bigScoreTelop.data['右チーム得点'] || '0';
-    // チームカラーは TeamSettings の OA 左チーム・右チームの色（Match Score と同じ求め方）
-    const { leftSet, rightSet } = useOaTeamSettings();
+    // 左右のチームは Match Score・タイマー・1Shot と同じく TeamSettings の OA 左チーム・右チームで決める。
+    // 以前は小得点 CG に残ったチーム名を使っていたため、CG のデータと OA 設定がずれると左右が入れ違っていた
+    const { leftSet, rightSet, leftSmallName, rightSmallName } = useOaTeamSettings();
+    const leftTeamName = leftSmallName;
+    const rightTeamName = rightSmallName;
+    // 得点は Match Score の画面と同じく大得点のデータを優先（Match Score の操作は大得点・小得点の両方に入る）
+    const leftScore = bigScoreTelop.data['左チーム得点'] || smallScoreTelop.data['左チーム得点'] || '0';
+    const rightScore = bigScoreTelop.data['右チーム得点'] || smallScoreTelop.data['右チーム得点'] || '0';
 
     // サイドチェンジ: Match Score の 🔄 サイド反転と同じ処理（OA 左右チームも入れ替えるので、色がテレコにならない）
     const handleSideChange = useScoreSideChange();
@@ -126,10 +127,10 @@ export default function WeatherStatsSubControl() {
                     </div>
                 </div>
 
-                {/* Team Names and Scores (Linked with 小得点) */}
+                {/* Team Names and Scores（チームは OA 左右チーム、得点は Match Score とリンク） */}
                 <div style={{ display: 'flex', gap: 16, marginBottom: 16, alignItems: 'center', background: 'rgba(0,0,0,0.3)', padding: 12, borderRadius: 8 }}>
                     <div style={{ flex: 1, textAlign: 'center' }}>
-                        <div style={{ fontSize: '0.8rem', color: '#aaa', marginBottom: 2 }}>左チーム名 (小得点リンク)</div>
+                        <div style={{ fontSize: '0.8rem', color: '#aaa', marginBottom: 2 }}>左チーム (OA 左チーム)</div>
                         <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#0dcaf0' }}>{leftTeamName}</div>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -138,7 +139,7 @@ export default function WeatherStatsSubControl() {
                         <div style={{ fontSize: '2rem', fontWeight: 'bold', minWidth: 40, textAlign: 'center' }}>{rightScore}</div>
                     </div>
                     <div style={{ flex: 1, textAlign: 'center' }}>
-                        <div style={{ fontSize: '0.8rem', color: '#aaa', marginBottom: 2 }}>右チーム名 (小得点リンク)</div>
+                        <div style={{ fontSize: '0.8rem', color: '#aaa', marginBottom: 2 }}>右チーム (OA 右チーム)</div>
                         <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#ffc107' }}>{rightTeamName}</div>
                     </div>
                 </div>

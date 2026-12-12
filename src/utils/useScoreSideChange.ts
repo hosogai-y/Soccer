@@ -104,10 +104,11 @@ export function useScoreSideChange() {
         setStatsData(swappedStats);
 
         // スタッツ送出中なら、反転後のチーム名・得点・チームカラー・数値で UPDATE する
+        // （チーム名はスタッツタブと同じく、入れ替え後の OA 左右チームの小得点表記）
         if (statsTelop.isVisible) {
             const statsPayload = buildStatsPayload({
-                leftName: smallNames['左チーム名'],
-                rightName: smallNames['右チーム名'],
+                leftName: oa.rightSmallName,
+                rightName: oa.leftSmallName,
                 leftScore: swapped['左チーム得点'],
                 rightScore: swapped['右チーム得点'],
                 leftSet: oa.rightSet,
