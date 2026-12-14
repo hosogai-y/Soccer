@@ -23,8 +23,8 @@ import { useCgQueueRegister, useCgQueue, nextQueueItem, QUEUE_VOICE_SELECT, QUEU
 import { MatchLogDraft } from '../utils/matchLog';
 import { useSubTeams } from './WeatherStatsSubControl';
 import VoiceCommandCard, { VoiceCardActions } from './VoiceCommandCard';
-import { isPvMode, pvOnSend } from '../utils/pv';
-import { KEEP_ON_TAKE } from '../utils/cgExclusive';
+import { isPvMode, pvOnSend, usePv } from '../utils/pv';
+import { KEEP_ON_TAKE, usePvSendToOnAir, useOnAirCgClear } from '../utils/cgExclusive';
 import { useBigScorePk } from '../utils/useBigScorePk';
 import { runVoiceAction } from '../utils/voice/voiceActions';
 import {
@@ -52,7 +52,7 @@ type Pending = { target: VoiceTarget, cg: VoiceCgId, parse: VoiceParse | null, a
 type QueueStandby = { id: string, label: string, no: number };
 
 // 確認カードを操作するコマンド（出ている確認カードは消さずに、そのカードに対して実行する）
-const CARD_COMMANDS = ['cmd.take', 'cmd.queue_register', 'cmd.queue_standby'];
+const CARD_COMMANDS = ['cmd.take', 'cmd.queue_register', 'cmd.queue_standby', 'cmd.onair_clear'];
 
 // 音声優先で待ち受けるタブを 1 つにするためのロック名
 const MIC_LOCK = 'telops-soccer-voice-mic';
@@ -559,6 +559,10 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
     useEffect(() => {
         if (standbyGone) setQueueStandbyState(null);
     }, [standbyGone]);
+    // PV モード: 「テイク」で PV モニターの CG を ONAIR へ送出（F1 と同じ）。「OAクリア」で ONAIR の CG を消す（F3 と同じ）
+    const { layers: pvLayers } = usePv();
+    const pvSendToOnAir = usePvSendToOnAir();
+    const onAirCgClear = useOnAirCgClear();
     const takeQueueStandby = (s: QueueStandby | null = queueStandby) => {
         if (!s) return;
         window.dispatchEvent(new CustomEvent(QUEUE_VOICE_TAKE, { detail: s.id }));
@@ -576,7 +580,16 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
             setQueueStandby({ id: item.id, label: item.label, no: (cgQueue || []).indexOf(item) + 1 });
             return `リスト #${(cgQueue || []).indexOf(item) + 1} ${item.label} をスタンバイ →「テイク」で送出`;
         }
+        if (id === 'cmd.onair_clear') {
+            onAirCgClear();
+            return 'OAクリア: ONAIR の CG を消しました（小得点・タイマー・AT は残す）';
+        }
         if (id === 'cmd.take') {
+            // PV モードで PV モニターに CG が出ていれば、それを ONAIR へ送出（F1 と同じ）。出ていなければ確認カードを PV に TAKE
+            if (isPvMode() && pvLayers.length > 0) {
+                pvSendToOnAir(pvLayers);
+                return `ONAIRへ送出（PV）: ${pvLayers.map(l => l.name).join('・')}`;
+            }
             if (command) {
                 const take = cardActionsRef.current.take;
                 if (!take) return command.kind === 'goal' ? '⚠ TAKE: 得点者は「ログに記録」ボタンで記録してください' : '⚠ TAKE: OUT と IN の選手をすべて選んでください';

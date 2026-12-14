@@ -64,7 +64,8 @@ export const VOICE_KEYWORD_CGS: VoiceKeywordItem[] = [
 export const VOICE_KEYWORD_COMMANDS: VoiceKeywordItem[] = [
     // 音声送出の確認カード（1Shot・選手交代・気象・CG・リストのスタンバイ）の TAKE ボタンを押す。
     // 「浅田 テイク」のように他の言葉と一緒に言ったときは当てない（選手の聞き取りを優先し、別の確認カードを誤って TAKE しない）
-    { id: 'cmd.take', group: 'command', label: 'TAKE（確認カードの TAKE ボタン）', note: '今出ている確認カードを TAKE（すぐ実行）。キーワードだけを話したときに使う', defaults: ['スーパー', 'すーぱー', 'テイク', 'ていく'], alwaysImmediate: true, whole: true },
+    { id: 'cmd.take', group: 'command', label: 'TAKE（確認カードの TAKE ボタン）', note: '今出ている確認カードを TAKE（すぐ実行）。PV モードで PV モニターに CG が出ているときは ONAIR へ送出（F1 と同じ）。キーワードだけを話したときに使う', defaults: ['スーパー', 'すーぱー', 'テイク', 'ていく'], alwaysImmediate: true, whole: true },
+    { id: 'cmd.onair_clear', group: 'command', label: 'OAクリア（ONAIR CGクリア）', note: 'OA に出ている CG を消す（小得点・タイマー・AT は残す）。PV モードでも OA を消す（PV モニターの F3 と同じ）。すぐ実行', defaults: ['OAクリア', 'オーエークリア', 'オンエアクリア', 'おーえーくりあ', 'おんえあくりあ'], alwaysImmediate: true },
     { id: 'cmd.queue_register', group: 'command', label: 'リストに保存（確認カードの Q登録）', note: '今出ている確認カードを CG Queue List に登録（すぐ実行）', defaults: ['リストに保存して', 'リストに保存', 'りすとにほぞん'], alwaysImmediate: true, whole: true },
     { id: 'cmd.queue_standby', group: 'command', label: 'リストをスタンバイ', note: 'CG Queue List の次の項目を選択して確認カードに出す（もう一度言うとその次）。TAKE は「テイク」か TAKE ボタン', defaults: ['リストをスタンバイして', 'リストをスタンバイ', 'りすとをすたんばい', 'りすとすたんばい'], alwaysImmediate: true, whole: true },
     { id: 'cmd.cg_clear', group: 'command', label: 'CGクリア', note: '小得点・タイマー・AT 以外を消す（F4 と同じ）', defaults: ['CGクリア', 'しーじーくりあ'] },
