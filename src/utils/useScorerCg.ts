@@ -40,8 +40,9 @@ export function useScorerCg() {
 
     const big = bigScore.data || {};
     const buildPayload = useCallback((p: number) => ({
-        '左チーム名': big['左チーム名'] || oa.leftBigName,
-        '右チーム名': big['右チーム名'] || oa.rightBigName,
+        // チーム名は大得点と同じく OA 左右チームの大得点表記（CG に残った名前は使わない）
+        '左チーム名': oa.leftBigName,
+        '右チーム名': oa.rightBigName,
         '左チーム得点': big['左チーム得点'] || '0',
         '右チーム得点': big['右チーム得点'] || '0',
         ...scoreColorKeys(oa.leftSet, oa.rightSet),

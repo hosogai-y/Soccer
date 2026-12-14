@@ -62,7 +62,6 @@ export function useScoreSideChange() {
     const [, setOaLeftTeam] = useSyncedState<string>('oa_left_team', '札幌創成');
     const [, setOaRightTeam] = useSyncedState<string>('oa_right_team', '帯広北');
     const [subsOnAirSide, setSubsOnAirSide] = useSyncedState<string>('subs_telop_side', '');
-    const [, setAppliedNameSource] = useSyncedState<string | null>('score_team_name_source', null);
     const [statsData, setStatsData] = useSyncedState<StatsData>(STATS_DATA_KEY, EMPTY_STATS);
     const oa = useOaTeamSettings();
 
@@ -71,9 +70,6 @@ export function useScoreSideChange() {
         setOaRightTeam(oa.oaLeftTeam);
         // 控え選手CG（サブ下位置左）の送出中サイドもチームに合わせて入れ替える
         if (subsOnAirSide) setSubsOnAirSide(subsOnAirSide === 'left' ? 'right' : 'left');
-
-        // OA チームの左右が入れ替わるだけなので、チーム名の入れ直しは起こさず、今の名前（手入力含む）を左右反転する
-        setAppliedNameSource([oa.oaRightTeam, oa.oaLeftTeam, oa.rightSmallName, oa.leftSmallName, oa.rightBigName, oa.leftBigName].join('|'));
 
         const cur = smallScore.data || {};
         const curBig = bigScore.data || {};
@@ -84,15 +80,10 @@ export function useScoreSideChange() {
             '右チーム得点': cur['左チーム得点'] || curBig['左チーム得点'] || '0',
             ...scoreColorKeys(oa.rightSet, oa.leftSet)
         };
-        // チーム名は小得点・大得点で表記が違うので、それぞれの名前を左右反転する
-        const smallNames = {
-            '左チーム名': cur['右チーム名'] || oa.rightSmallName,
-            '右チーム名': cur['左チーム名'] || oa.leftSmallName
-        };
-        const bigNames = {
-            '左チーム名': curBig['右チーム名'] || oa.rightBigName,
-            '右チーム名': curBig['左チーム名'] || oa.leftBigName
-        };
+        // チーム名は入れ替え後の OA 左右チームの TeamSettings 表記（小得点・大得点で表記が違う）。
+        // CG に残った名前を反転すると、ずれていた名前もそのまま残るので使わない
+        const smallNames = { '左チーム名': oa.rightSmallName, '右チーム名': oa.leftSmallName };
+        const bigNames = { '左チーム名': oa.rightBigName, '右チーム名': oa.leftBigName };
         smallScore.setData((prev: any) => ({ ...prev, ...swapped, ...smallNames }));
         bigScore.setData((prev: any) => ({ ...prev, ...swapped, ...bigNames }));
 

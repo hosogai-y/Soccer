@@ -1397,8 +1397,6 @@ function MatchScorePanel() {
     // 小得点 HIDE で一緒に消した AT（次の小得点 TAKE で AT も再度 TAKE する）
     const [atHiddenBySmallScore, setAtHiddenBySmallScore] = useSyncedState<boolean>(AT_HIDDEN_BY_SMALL_SCORE_KEY, false);
     const showTimerAtCurrentTime = useShowTimerAtCurrentTime();
-    // スコアCGのチーム名を、どの OA チーム・TeamSettings 表記から入れたか（変わったら入れ直す）
-    const [appliedNameSource, setAppliedNameSource] = useSyncedState<string | null>('score_team_name_source', null);
     const clearForTake = useClearForTake();
     const { sdk, isConnected, isSyncingSnapshot } = useTelopHub();
     // 大得点の得点者込み送出（大得点得点者テロップ）
@@ -1446,16 +1444,26 @@ function MatchScorePanel() {
         if (!bigColorsOk && bigScore.isVisible) bigScore.update({ ...bsColorData, ...scoreColors });
     }, [JSON.stringify(scoreColors), bigColorsOk, smallColorsOk]);
 
-    // Lineups の OA チーム / TeamSettings の表記が変わったら、小得点・大得点のチーム名をそれぞれの表記で入れ直す。
-    // 変わっていなければ手入力したチーム名を残す（ZIP 読み込みで古い名前が戻ったときも、ここで OA 設定に揃う）
-    const nameSource = [oaLeftTeam, oaRightTeam, defaultLeftSmallName, defaultRightSmallName, defaultLeftBigName, defaultRightBigName].join('|');
+    // チーム名もチームカラーと同じく、Lineups の OA 左右チームの TeamSettings 表記（小得点表記・大得点表記）に常に揃える。
+    // 以前は OA チーム・表記が変わったときだけ入れ直し、それ以外は CG に残った名前（手入力）を残していたため、
+    // 一度ずれると Lineups などと食い違ったままになり、スタッツや得点者・PK の CG にも食い違いが広がっていた。
+    // 送出中なら、その場で UPDATE する
+    const smallNames = { '左チーム名': defaultLeftSmallName, '右チーム名': defaultRightSmallName };
+    const bigNames = { '左チーム名': defaultLeftBigName, '右チーム名': defaultRightBigName };
+    const smallNamesOk = ssColorData['左チーム名'] === smallNames['左チーム名'] && ssColorData['右チーム名'] === smallNames['右チーム名'];
+    const bigNamesOk = bsColorData['左チーム名'] === bigNames['左チーム名'] && bsColorData['右チーム名'] === bigNames['右チーム名'];
     useEffect(() => {
         if (!sdk || !isConnected || isSyncingSnapshot) return;
-        if (appliedNameSource === nameSource) return;
-        setAppliedNameSource(nameSource);
-        smallScore.setData((prev: any) => ({ ...prev, '左チーム名': defaultLeftSmallName, '右チーム名': defaultRightSmallName }));
-        bigScore.setData((prev: any) => ({ ...prev, '左チーム名': defaultLeftBigName, '右チーム名': defaultRightBigName }));
-    }, [sdk, isConnected, isSyncingSnapshot, nameSource, appliedNameSource]);
+        if (smallNamesOk && bigNamesOk) return;
+        if (!smallNamesOk) {
+            smallScore.setData((prev: any) => ({ ...prev, ...smallNames }));
+            if (smallScore.isVisible) smallScore.update({ ...ssColorData, ...smallNames });
+        }
+        if (!bigNamesOk) {
+            bigScore.setData((prev: any) => ({ ...prev, ...bigNames }));
+            if (bigScore.isVisible) bigScore.update({ ...bsColorData, ...bigNames });
+        }
+    }, [sdk, isConnected, isSyncingSnapshot, smallNamesOk, bigNamesOk, JSON.stringify(smallNames), JSON.stringify(bigNames)]);
 
     const updateScores = () => {
         bigScore.update();
@@ -1470,8 +1478,7 @@ function MatchScorePanel() {
     const handleTakeSmallScore = () => {
         const cur = smallScore.data || {};
         const payload = {
-            '左チーム名': cur['左チーム名'] || defaultLeftSmallName,
-            '右チーム名': cur['右チーム名'] || defaultRightSmallName,
+            ...smallNames, // OA 左右チームの小得点表記
             '左チーム得点': cur['左チーム得点'] || '0',
             '右チーム得点': cur['右チーム得点'] || '0',
             ...scoreColors
@@ -1508,8 +1515,7 @@ function MatchScorePanel() {
     const handleTakeBigScore = () => {
         const cur = bigScore.data || {};
         const payload = {
-            '左チーム名': cur['左チーム名'] || defaultLeftBigName,
-            '右チーム名': cur['右チーム名'] || defaultRightBigName,
+            ...bigNames, // OA 左右チームの大得点表記
             '左チーム得点': cur['左チーム得点'] || '0',
             '右チーム得点': cur['右チーム得点'] || '0',
             ...scoreColors,
@@ -1559,17 +1565,17 @@ function MatchScorePanel() {
 
     const bsData = bigScore.data || {};
 
-    const renderTeamScore = (teamNameKey: string, colorSet: TeamColorSet, scoreKey: string, defaultName: string) => {
+    // チーム名は表示のみ（OA 左右チームの TeamSettings 表記。変更は Lineups の OA チーム / Team Settings の表記で行う）
+    const renderTeamScore = (colorSet: TeamColorSet, scoreKey: string, smallName: string, bigName: string) => {
         return (
             <div style={{ flex: 1, padding: '12px', background: 'rgba(0,0,0,0.2)', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                <input 
-                    type="text" 
-                    className="form-input" 
-                    placeholder="チーム名表記" 
-                    value={bsData[teamNameKey] !== undefined ? bsData[teamNameKey] : defaultName} 
-                    onChange={e => syncScores({ [teamNameKey]: e.target.value })} 
-                    style={{ marginBottom: '6px', padding: '6px 10px', fontSize: '0.95rem', background: 'rgba(255,255,255,0.05)', fontWeight: 'bold' }} 
-                />
+                <div
+                    title="チーム名は Lineups の OA チームと Team Settings の表記（小得点表記・大得点表記）で変更してください"
+                    style={{ marginBottom: '6px', padding: '6px 10px', fontSize: '0.95rem', fontWeight: 'bold', background: 'rgba(255,255,255,0.05)', borderRadius: 6, border: '1px solid rgba(255,255,255,0.1)', cursor: 'default', userSelect: 'none' }}
+                >
+                    {smallName || '-'}
+                    {bigName && bigName !== smallName && <span style={{ fontSize: '0.75rem', color: '#aaa', fontWeight: 'normal', marginLeft: 8 }}>大得点: {bigName}</span>}
+                </div>
                 {/* チームカラー表示のみ（変更は Team Settings で行う） */}
                 <div
                     title="チームカラーは Team Settings で変更してください"
@@ -1619,8 +1625,8 @@ function MatchScorePanel() {
             </div>
 
             <div style={{ display: 'flex', gap: '12px' }}>
-                {renderTeamScore('左チーム名', oa.leftSet, '左チーム得点', defaultLeftSmallName)}
-                {renderTeamScore('右チーム名', oa.rightSet, '右チーム得点', defaultRightSmallName)}
+                {renderTeamScore(oa.leftSet, '左チーム得点', defaultLeftSmallName, defaultLeftBigName)}
+                {renderTeamScore(oa.rightSet, '右チーム得点', defaultRightSmallName, defaultRightBigName)}
             </div>
 
             {/* 大得点 TAKE/HIDE（スコア表示の下・1.5 倍の高さ） */}
