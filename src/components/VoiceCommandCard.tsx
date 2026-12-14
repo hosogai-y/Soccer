@@ -23,11 +23,17 @@ import {
  * - 気象: TAKE / Q登録（気温・湿度は気象パネルの入力にも反映）
  * - 得点者: 当日操作ログに記録するだけ（チーム得点・大得点得点者はログから更新される）。時刻は分だけ（+1 しない）
  */
-export default function VoiceCommandCard({ command, onChange, onDone }: {
+/** 音声の「テイク」「リストに保存して」で押すボタン（使えないときは undefined） */
+export type VoiceCardActions = { take?: () => void, register?: () => void };
+
+export default function VoiceCommandCard({ command, onChange, onDone, actionsRef }: {
     command: VoiceCommand,
     onChange: (next: VoiceCommand) => void,
-    onDone: () => void
+    onDone: () => void,
+    actionsRef?: React.MutableRefObject<VoiceCardActions>
 }) {
+    // 得点者カードは TAKE・Q登録がない（「ログに記録」はボタンで）
+    if (actionsRef && command.kind === 'goal') actionsRef.current = {};
     const teams = useSubTeams();
     const [teamConfigs] = useSyncedState<TeamConfig[]>('team_configs', DEFAULT_TEAM_CONFIGS);
     const configs = teamConfigs && teamConfigs.length > 0 ? teamConfigs : DEFAULT_TEAM_CONFIGS;
@@ -36,8 +42,8 @@ export default function VoiceCommandCard({ command, onChange, onDone }: {
 
     return (
         <div style={{ marginTop: 8, padding: '10px 12px', borderRadius: 8, background: 'rgba(0,0,0,0.35)', border: `2px solid ${color}` }}>
-            {command.kind === 'sub' && <SubCard command={command} onChange={onChange} onDone={onDone} teams={teams} />}
-            {command.kind === 'weather' && <WeatherCard command={command} onChange={onChange} onDone={onDone} />}
+            {command.kind === 'sub' && <SubCard command={command} onChange={onChange} onDone={onDone} teams={teams} actionsRef={actionsRef} />}
+            {command.kind === 'weather' && <WeatherCard command={command} onChange={onChange} onDone={onDone} actionsRef={actionsRef} />}
             {command.kind === 'goal' && <GoalCard command={command} onChange={onChange} onDone={onDone} teams={teams} />}
             <div style={{ fontSize: '0.72rem', color: '#aaa', marginTop: 6 }}>「{command.transcript}」</div>
         </div>
@@ -59,7 +65,7 @@ function Buttons({ children, onCancel }: { children: React.ReactNode, onCancel: 
 
 // ---------------------------------------------------------------- 選手交代
 
-function SubCard({ command, onChange, onDone, teams }: { command: VoiceSubCommand, onChange: (c: VoiceCommand) => void, onDone: () => void, teams: SubTeams }) {
+function SubCard({ command, onChange, onDone, teams, actionsRef }: { command: VoiceSubCommand, onChange: (c: VoiceCommand) => void, onDone: () => void, teams: SubTeams, actionsRef?: React.MutableRefObject<VoiceCardActions> }) {
     const sub1 = useTelop('選手交代1枚');
     const sub2 = useTelop('選手交代2枚');
     const clearForTake = useClearForTake();
@@ -90,6 +96,7 @@ function SubCard({ command, onChange, onDone, teams }: { command: VoiceSubComman
         registerQueue(telopName, subQueueLabel(teams, command.side, pairs), payload(), subLogDrafts(teams, command.side, pairs));
         onDone();
     };
+    if (actionsRef) actionsRef.current = complete ? { take, register } : {};
     const reflect = () => applySubstitution(teams.schoolOf(command.side), pairs.map(([outId, inId]) => ({ outId, inId })));
 
     return (
@@ -137,7 +144,7 @@ function SubCard({ command, onChange, onDone, teams }: { command: VoiceSubComman
 
 // ---------------------------------------------------------------- 気象
 
-function WeatherCard({ command, onChange, onDone }: { command: VoiceWeatherCommand, onChange: (c: VoiceCommand) => void, onDone: () => void }) {
+function WeatherCard({ command, onChange, onDone, actionsRef }: { command: VoiceWeatherCommand, onChange: (c: VoiceCommand) => void, onDone: () => void, actionsRef?: React.MutableRefObject<VoiceCardActions> }) {
     const weather = useTelop('気象');
     const clearForTake = useClearForTake();
     const registerQueue = useCgQueueRegister();
@@ -157,6 +164,8 @@ function WeatherCard({ command, onChange, onDone }: { command: VoiceWeatherComma
         registerQueue('気象', `気象 ${indoor ? '' : `${next.condition} `}${next.temp}℃ ${next.humidity}%`, buildWeatherPayload(next, indoor));
         onDone();
     };
+
+    if (actionsRef) actionsRef.current = { take, register };
 
     const input = (label: string, value: string, unit: string, heard: boolean, set: (v: string) => void) => (
         <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.85rem' }}>

@@ -83,3 +83,18 @@ export function useCgQueueRegister() {
         setQueue(prev => [...prev, { id, telopName, label, skipped: false, payload, ...(logEntries ? { logEntries } : {}) }]);
     }, [setQueue]);
 }
+
+/**
+ * 音声の「リストをスタンバイして」「テイク」と CG Queue List（CGOperator）のつなぎ。
+ * スタンバイ = その項目を一覧で選択（TAKE NEXT の対象）、TAKE = その項目を送出
+ */
+export const QUEUE_VOICE_SELECT = 'VOICE_QUEUE_SELECT'; // detail: 項目の id（null で選択を外す）
+export const QUEUE_VOICE_TAKE = 'VOICE_QUEUE_TAKE';     // detail: 項目の id
+
+/** スタンバイする次の項目: after の次の未送出・スキップでない項目（after が無ければ先頭から） */
+export function nextQueueItem(queue: CgQueueItem[], afterId?: string | null): CgQueueItem | undefined {
+    const ready = queue.filter(item => !item.skipped && !item.played);
+    if (!afterId) return ready[0];
+    const at = queue.findIndex(item => item.id === afterId);
+    return ready.find(item => queue.indexOf(item) > at) || ready[0];
+}

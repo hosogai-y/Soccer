@@ -19,10 +19,10 @@ import {
     EngineKind, EngineState, SpeechEngine, createOnlineEngine, createOfflineEngine, onlineEngineAvailable, pickEngine
 } from '../utils/voice/speechEngines';
 import { parseCommand, VoiceCommand, SideRoster } from '../utils/voice/voiceCommands';
-import { useCgQueueRegister } from '../utils/cgQueue';
+import { useCgQueueRegister, useCgQueue, nextQueueItem, QUEUE_VOICE_SELECT, QUEUE_VOICE_TAKE } from '../utils/cgQueue';
 import { MatchLogDraft } from '../utils/matchLog';
 import { useSubTeams } from './WeatherStatsSubControl';
-import VoiceCommandCard from './VoiceCommandCard';
+import VoiceCommandCard, { VoiceCardActions } from './VoiceCommandCard';
 import { isPvMode, pvOnSend } from '../utils/pv';
 import { KEEP_ON_TAKE } from '../utils/cgExclusive';
 import { useBigScorePk } from '../utils/useBigScorePk';
@@ -48,6 +48,11 @@ import {
 type Mode = 'manual' | 'voice';
 type EnginePref = 'auto' | EngineKind;
 type Pending = { target: VoiceTarget, cg: VoiceCgId, parse: VoiceParse | null, at: number };
+/** 「リストをスタンバイして」で選んだ CG Queue List の項目（「テイク」か TAKE ボタンで送出） */
+type QueueStandby = { id: string, label: string, no: number };
+
+// 確認カードを操作するコマンド（出ている確認カードは消さずに、そのカードに対して実行する）
+const CARD_COMMANDS = ['cmd.take', 'cmd.queue_register', 'cmd.queue_standby'];
 
 // 音声優先で待ち受けるタブを 1 つにするためのロック名
 const MIC_LOCK = 'telops-soccer-voice-mic';
@@ -124,6 +129,12 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
     const [command, setCommand] = useState<VoiceCommand | null>(null);
     // キーワード（CG 名・操作コマンド）の確認カード
     const [keywordHit, setKeywordHit] = useState<KeywordHit | null>(null);
+    // 「リストをスタンバイして」で選んだキューの項目の確認カード
+    const [queueStandby, setQueueStandbyState] = useState<QueueStandby | null>(null);
+    const queueStandbyRef = useRef(queueStandby);
+    queueStandbyRef.current = queueStandby;
+    // 選手交代・気象の確認カードの TAKE / Q登録（音声の「テイク」「リストに保存して」で押す）
+    const cardActionsRef = useRef<VoiceCardActions>({});
     // チームを言わなかった交代で使うチーム（直前に選んだ選手・交代のチーム）
     const lastSideRef = useRef<'left' | 'right'>('left');
     const [log, setLog] = useState<{ text: string, result: string, at: number }[]>([]);
@@ -147,6 +158,7 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
     const clearForTake = useClearForTake();
     const { record: recordLog } = useMatchLog();
     const registerQueue = useCgQueueRegister();
+    const [cgQueue] = useCgQueue();
     const subTeams = useSubTeams();
     const [teamConfigs] = useSyncedState<TeamConfig[]>('team_configs', DEFAULT_TEAM_CONFIGS);
     const [globalPhotoEnabled] = useSyncedState<boolean>('global_photo_enabled', true);
@@ -233,6 +245,7 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
      * 戻り値は結果の説明（ログ用）
      */
     const runKeyword = (hit: KeywordHit): string => {
+        if (CARD_COMMANDS.includes(hit.item.id)) return runCardCommand(hit.item.id);
         // チーム名で指定する項目（フォーメーション・控え選手）は、言ったチームが今いる側の項目（左/右）で実行する
         const pair = TEAM_KEYWORD_ITEMS[hit.item.id];
         const item = pair && hit.side ? (voiceKeywordItem(pair[hit.side]) || hit.item) : hit.item;
@@ -272,6 +285,7 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
         if (cmd) {
             setPending(null);
             setKeywordHit(null);
+            setQueueStandby(null);
             setCommand(cmd);
             if (cmd.kind === 'sub') lastSideRef.current = cmd.side;
             if (cmd.kind === 'goal' && cmd.side) lastSideRef.current = cmd.side;
@@ -304,9 +318,15 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
             const immediate = said(STANDBY_WORDS) ? false : said(TAKE_WORDS) ? true : hit.immediate;
             hit = { ...hit, side, team: side === 'left' ? leftSchool : rightSchool, immediate };
         }
+        // TAKE・リスト操作は、今出ている確認カードに対して実行する（カードは消さない）
+        if (hit && CARD_COMMANDS.includes(hit.item.id)) {
+            addLog(`${runKeyword(hit)}（「${hit.keyword}」）`);
+            return;
+        }
         if (hit) {
             setPending(null);
             setCommand(null);
+            setQueueStandby(null);
             if (hit.immediate) {
                 setKeywordHit(null);
                 addLog(`${runKeyword(hit)}（確認なし・「${hit.keyword}」）`);
@@ -327,6 +347,7 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
         if (target.kind === 'staff' && !voiceCgDef(cg).staffOk) cg = DEFAULT_VOICE_CG;
         setCommand(null);
         setKeywordHit(null);
+        setQueueStandby(null);
         const next: Pending = { target, cg, parse, at: Date.now() };
         setPending(next);
         lastSideRef.current = target.side;
@@ -448,7 +469,7 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
         if (showSettings) loadReadingTokenizer().then(setTokenizer);
     }, [showSettings]);
 
-    const setMode = (m: Mode) => { setModeState(m); setStealNonce(0); setLockBusy(false); if (m === 'manual') { setPending(null); setCommand(null); setKeywordHit(null); setEngineMessage(''); } };
+    const setMode = (m: Mode) => { setModeState(m); setStealNonce(0); setLockBusy(false); if (m === 'manual') { setPending(null); setCommand(null); setKeywordHit(null); setQueueStandby(null); setEngineMessage(''); } };
 
     // キーワードの確認カードの「実行」
     const runKeywordHit = () => {
@@ -525,6 +546,75 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
         setPending(null);
     };
 
+    // ---------------------------------------------------------------- CG Queue List のスタンバイ（音声）
+    /** スタンバイ中の項目を変える。一覧でもその項目を選択する（TAKE NEXT の対象）。null で選択も外す */
+    // 聞き取りのコールバック（最初の描画の関数のまま）からも呼ぶので、今のスタンバイは ref で見る
+    const setQueueStandby = (next: QueueStandby | null) => {
+        if (queueStandbyRef.current || next) window.dispatchEvent(new CustomEvent(QUEUE_VOICE_SELECT, { detail: next?.id ?? null }));
+        setQueueStandbyState(next);
+    };
+    // スタンバイ中の項目を一覧の TAKE NEXT・ダブルクリック・削除で送出／消したら、確認カードも閉じる
+    const standbyItem = queueStandby ? (cgQueue || []).find(item => item.id === queueStandby.id) : undefined;
+    const standbyGone = !!queueStandby && (!standbyItem || !!standbyItem.played);
+    useEffect(() => {
+        if (standbyGone) setQueueStandbyState(null);
+    }, [standbyGone]);
+    const takeQueueStandby = (s: QueueStandby | null = queueStandby) => {
+        if (!s) return;
+        window.dispatchEvent(new CustomEvent(QUEUE_VOICE_TAKE, { detail: s.id }));
+        setQueueStandbyState(null);
+    };
+
+    /** 確認カードを操作するコマンド（テイク・リストに保存・リストをスタンバイ）。戻り値は結果の説明（ログ用） */
+    const runCardCommand = (id: string): string => {
+        if (id === 'cmd.queue_standby') {
+            const item = nextQueueItem(cgQueue || [], queueStandby?.id);
+            if (!item) return '⚠ リストをスタンバイ: CG Queue List に送出待ちの項目がありません';
+            setPending(null);
+            setCommand(null);
+            setKeywordHit(null);
+            setQueueStandby({ id: item.id, label: item.label, no: (cgQueue || []).indexOf(item) + 1 });
+            return `リスト #${(cgQueue || []).indexOf(item) + 1} ${item.label} をスタンバイ →「テイク」で送出`;
+        }
+        if (id === 'cmd.take') {
+            if (command) {
+                const take = cardActionsRef.current.take;
+                if (!take) return command.kind === 'goal' ? '⚠ TAKE: 得点者は「ログに記録」ボタンで記録してください' : '⚠ TAKE: OUT と IN の選手をすべて選んでください';
+                take();
+                return `TAKE: ${command.kind === 'sub' ? '選手交代' : '気象'}`;
+            }
+            if (keywordHit) {
+                const result = runKeyword(keywordHit);
+                setKeywordHit(null);
+                return `TAKE: ${result}`;
+            }
+            if (pending) {
+                const label = pendingCg()?.label || pending.target.label;
+                takePending();
+                return `TAKE: ${label}`;
+            }
+            if (queueStandby) {
+                takeQueueStandby();
+                return `TAKE: リスト #${queueStandby.no} ${queueStandby.label}`;
+            }
+            return '⚠ TAKE: TAKE する確認カードがありません';
+        }
+        // cmd.queue_register
+        if (command) {
+            const register = cardActionsRef.current.register;
+            if (!register) return command.kind === 'goal' ? '⚠ リストに保存: 得点者はリストに保存できません' : '⚠ リストに保存: OUT と IN の選手をすべて選んでください';
+            register();
+            return `リストに保存: ${command.kind === 'sub' ? '選手交代' : '気象'}`;
+        }
+        if (pending) {
+            const label = pendingCg()?.label || pending.target.label;
+            registerPending();
+            return `リストに保存: ${label}`;
+        }
+        if (keywordHit) return `⚠ リストに保存: ${keywordHit.item.label} はリストに保存できません（1Shot・選手交代・気象の確認カードで使えます）`;
+        return '⚠ リストに保存: 保存する確認カードがありません';
+    };
+
     // ---------------------------------------------------------------- 表示
     const stateBadge = mode === 'manual' ? { text: '手動操作', color: '#888' }
         : engineState === 'listening' ? { text: `🎤 待ち受け中（${engineKind === 'online' ? 'オンライン' : 'オフライン'}）`, color: '#4caf50' }
@@ -589,7 +679,7 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
                     </div>
 
                     {command ? (
-                        <VoiceCommandCard command={command} onChange={setCommand} onDone={() => setCommand(null)} />
+                        <VoiceCommandCard command={command} onChange={setCommand} onDone={() => setCommand(null)} actionsRef={cardActionsRef} />
                     ) : keywordHit ? (
                         <div style={{ marginTop: 8, padding: '10px 12px', borderRadius: 8, background: 'rgba(0,0,0,0.35)', border: `2px solid ${keywordHit.item.group === 'cg' ? '#4caf50' : '#ff9800'}` }}>
                             <div className="flex-between" style={{ gap: 8, flexWrap: 'wrap' }}>
@@ -605,6 +695,26 @@ export default function VoiceCgPanel({ leftSchool, rightSchool, leftPlayers, rig
                                         {keywordHit.item.group === 'cg' ? 'TAKE' : '実行'}
                                     </button>
                                     <button className="btn btn-secondary" style={{ padding: '8px 12px' }} onClick={() => setKeywordHit(null)}>
+                                        取消
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    ) : queueStandby ? (
+                        <div style={{ marginTop: 8, padding: '10px 12px', borderRadius: 8, background: 'rgba(0,0,0,0.35)', border: '2px solid #ffca28' }}>
+                            <div className="flex-between" style={{ gap: 8, flexWrap: 'wrap' }}>
+                                <div>
+                                    <div style={{ fontSize: '1.15rem', fontWeight: 'bold' }}>
+                                        📋 #{queueStandby.no} {queueStandby.label}
+                                        <span style={{ fontSize: '0.8rem', color: '#ffca28', marginLeft: 8 }}>CG Queue List スタンバイ</span>
+                                    </div>
+                                    <div style={{ fontSize: '0.72rem', color: '#aaa' }}>「テイク」で送出／「リストをスタンバイして」でその次の項目</div>
+                                </div>
+                                <div style={{ display: 'flex', gap: 8 }}>
+                                    <button className="btn btn-success" style={{ padding: '8px 22px', fontWeight: 'bold', fontSize: '1rem' }} onClick={() => takeQueueStandby()}>
+                                        TAKE
+                                    </button>
+                                    <button className="btn btn-secondary" style={{ padding: '8px 12px' }} onClick={() => setQueueStandby(null)}>
                                         取消
                                     </button>
                                 </div>

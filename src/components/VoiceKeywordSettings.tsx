@@ -198,11 +198,15 @@ function KeywordTable({ title, note, items, settings, onChange, showTelop }: {
                                 )}
                             </div>
                             <div style={{ display: 'flex', gap: 10, fontSize: '0.78rem', whiteSpace: 'nowrap' }}>
-                                <label style={{ display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer', color: cfg.immediate ? '#ffb74d' : '#bbb' }}
-                                    title="オン: 話すとすぐ実行（確認カードを出さない）／オフ: 確認カードの TAKE・実行ボタンで実行">
-                                    <input type="checkbox" checked={!!cfg.immediate} onChange={e => onChange(item.id, { immediate: e.target.checked || undefined })} />
-                                    確認なしで実行
-                                </label>
+                                {item.alwaysImmediate ? (
+                                    <span style={{ color: '#888' }} title="確認カードを操作するコマンドなので、話すとすぐ実行します">常にすぐ実行</span>
+                                ) : (
+                                    <label style={{ display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer', color: cfg.immediate ? '#ffb74d' : '#bbb' }}
+                                        title="オン: 話すとすぐ実行（確認カードを出さない）／オフ: 確認カードの TAKE・実行ボタンで実行">
+                                        <input type="checkbox" checked={!!cfg.immediate} onChange={e => onChange(item.id, { immediate: e.target.checked || undefined })} />
+                                        確認なしで実行
+                                    </label>
+                                )}
                                 <label style={{ display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer', color: '#bbb' }} title="オン: この項目は音声で使わない">
                                     <input type="checkbox" checked={!!cfg.disabled} onChange={e => onChange(item.id, { disabled: e.target.checked || undefined })} />
                                     使わない

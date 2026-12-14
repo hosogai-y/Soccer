@@ -13,7 +13,7 @@ import { TeamColorSet, teamColorSet, teamColorKeys, teamColorCss } from '../util
 import { useScorerCg, usePeriodMinutes } from '../utils/useScorerCg';
 import { useMatchupPayload, MATCHUP_TEXT_TELOP, MATCHUP_IMAGE_TELOP } from '../utils/matchup';
 import { SCORER_TELOP, SCORER_ROWS } from '../utils/scorers';
-import { CgQueueItem, useCgQueue, useCgQueueOnAir, useCgQueueRegister } from '../utils/cgQueue';
+import { CgQueueItem, useCgQueue, useCgQueueOnAir, useCgQueueRegister, QUEUE_VOICE_SELECT, QUEUE_VOICE_TAKE } from '../utils/cgQueue';
 import { TeamConfig, DEFAULT_TEAM_CONFIGS } from './TeamSettings';
 import { toPhotoAssetUrl, encodePhotoUrl } from '../utils/photoMatcher';
 import { TEAM_LINEUPS_KEY, LINEUP_RESET_AT_KEY, TeamLineup, hasRegistered, registeredStarters, registeredSubs, sortSubsForCg, buildFormationPayload, buildSubsPayload, normalizePosition } from '../utils/lineup';
@@ -244,6 +244,23 @@ export default function CGOperator() {
     useVoiceActions(['cmd.cg_clear', 'cmd.all_clear', 'cmd.queue_take_next'], id =>
         id === 'cmd.cg_clear' ? clearCg : id === 'cmd.all_clear' ? hideAllTelops : id === 'cmd.queue_take_next' ? takeNextQueue : undefined);
 
+    // 音声の「リストをスタンバイして」（項目を選択）と、そのあとの「テイク」（その項目を送出）
+    const voiceQueueRef = useRef({ cgQueue, takeQueueItem: (_item: CgQueueItem) => {} });
+    useEffect(() => {
+        const onSelect = (e: Event) => setSelectedQueueId((e as CustomEvent<string | null>).detail ?? null);
+        const onTake = (e: Event) => {
+            const { cgQueue, takeQueueItem } = voiceQueueRef.current;
+            const item = (cgQueue || []).find(q => q.id === (e as CustomEvent<string>).detail);
+            if (item) takeQueueItem(item);
+        };
+        window.addEventListener(QUEUE_VOICE_SELECT, onSelect);
+        window.addEventListener(QUEUE_VOICE_TAKE, onTake);
+        return () => {
+            window.removeEventListener(QUEUE_VOICE_SELECT, onSelect);
+            window.removeEventListener(QUEUE_VOICE_TAKE, onTake);
+        };
+    }, []);
+
     // キュー項目を送出（TAKE NEXT と、ダブルクリックでの再送出で共用）
     const takeQueueItem = (item: CgQueueItem) => {
         const payloadTelop = item.payload ? payloadTelops[item.telopName] : undefined;
@@ -286,6 +303,7 @@ export default function CGOperator() {
             window.dispatchEvent(new CustomEvent('TRIGGER_TAKE', { detail: item.telopName }));
         }, 200);
     };
+    voiceQueueRef.current = { cgQueue, takeQueueItem };
 
     // 未選択のときは今の左右チームのスタメン先頭（チーム未選択・スタメンが空なら選択なし）
     // 音声送出の候補（出場 2 校の Starters + Subs）。毎回の再計算で照合の準備をやり直さないよう memo する

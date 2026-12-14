@@ -19,6 +19,8 @@ export type VoiceKeywordItem = {
     telop?: string;          // CG のテロップ名（一覧の表示・ハンドラがないときの送出に使う）
     note?: string;           // 一覧に出す説明
     defaults: string[];      // 標準のキーワード
+    alwaysImmediate?: boolean; // 確認カードを出さずに必ずすぐ実行する（TAKE・リスト操作。「確認なしで実行」の設定は使わない）
+    whole?: boolean;           // キーワードだけを話したときに限る（「浅田 テイク」のように他の言葉と一緒なら当てない）
 };
 
 const TEAM_NOTE = 'チーム名と一緒に言う（例: 創成フォーメーション）。今そのチームがいる側で TAKE。「スタンバイ」で確認カード、「テイク」ですぐ TAKE';
@@ -60,6 +62,11 @@ export const VOICE_KEYWORD_CGS: VoiceKeywordItem[] = [
 
 /** 操作コマンド一覧 */
 export const VOICE_KEYWORD_COMMANDS: VoiceKeywordItem[] = [
+    // 音声送出の確認カード（1Shot・選手交代・気象・CG・リストのスタンバイ）の TAKE ボタンを押す。
+    // 「浅田 テイク」のように他の言葉と一緒に言ったときは当てない（選手の聞き取りを優先し、別の確認カードを誤って TAKE しない）
+    { id: 'cmd.take', group: 'command', label: 'TAKE（確認カードの TAKE ボタン）', note: '今出ている確認カードを TAKE（すぐ実行）。キーワードだけを話したときに使う', defaults: ['スーパー', 'すーぱー', 'テイク', 'ていく'], alwaysImmediate: true, whole: true },
+    { id: 'cmd.queue_register', group: 'command', label: 'リストに保存（確認カードの Q登録）', note: '今出ている確認カードを CG Queue List に登録（すぐ実行）', defaults: ['リストに保存して', 'リストに保存', 'りすとにほぞん'], alwaysImmediate: true, whole: true },
+    { id: 'cmd.queue_standby', group: 'command', label: 'リストをスタンバイ', note: 'CG Queue List の次の項目を選択して確認カードに出す（もう一度言うとその次）。TAKE は「テイク」か TAKE ボタン', defaults: ['リストをスタンバイして', 'リストをスタンバイ', 'りすとをすたんばい', 'りすとすたんばい'], alwaysImmediate: true, whole: true },
     { id: 'cmd.cg_clear', group: 'command', label: 'CGクリア', note: '小得点・タイマー・AT 以外を消す（F4 と同じ）', defaults: ['CGクリア', 'しーじーくりあ'] },
     { id: 'cmd.all_clear', group: 'command', label: 'Allクリア', note: '小得点・タイマー・AT も含めて全部消す', defaults: ['オールクリア', 'おーるくりあ', 'ぜんぶけして'] },
     { id: 'cmd.big_score_hide', group: 'command', label: '大得点 HIDE', defaults: ['大得点ハイド', 'だいとくてんはいど', 'だいとくてんけして'] },
@@ -128,6 +135,20 @@ export function keywordHitLength(transcript: string, keyword: string, tokenizer:
     return best;
 }
 
+// 「キーワードだけ」とみなす、キーワード以外に話した言葉の長さ（読み）。「テイクして」「スーパーです」「えー テイク」程度まで
+const WHOLE_LEFTOVER = 2;
+const POLITE = /(シテ|シテクダサイ|クダサイ|オネガイシマス|オネガイ|デス)$/;
+
+/** キーワードのほかに話した言葉の長さ（読みで数える。末尾の「して」「お願いします」などは数えない） */
+function keywordLeftover(transcript: string, keyword: string, tokenizer: Tokenizer): number {
+    const kwKey = keyOf(tokenizer, keyword);
+    const key = keyOf(tokenizer, transcript);
+    if (kwKey.length < 2 || !key.includes(kwKey)) return Infinity;
+    const rest = key.replace(kwKey, '').replace(POLITE, '');
+    // 背番号（「13 テイク」）や、読みにできなかった漢字（「浅田 テイク」）が残れば、短くても他の指示なので当てない
+    return /[^ァ-ヺ]/.test(rest) ? Infinity : rest.length;
+}
+
 /**
  * 認識結果（候補が複数あればすべて）から、いちばん長く一致したキーワードの項目を返す。どれも当たらなければ null
  */
@@ -140,8 +161,9 @@ export function matchKeyword(alternatives: string[], settings: VoiceKeywordSetti
             if (cfg?.disabled) continue;
             for (const kw of keywordsOf(item, settings)) {
                 const length = keywordHitLength(alt, kw, tokenizer);
+                if (length > 0 && item.whole && keywordLeftover(alt, kw, tokenizer) > WHOLE_LEFTOVER) continue;
                 if (length > 0 && (!best || length > best.length)) {
-                    best = { item, keyword: kw, transcript: alt, immediate: !!cfg?.immediate, length };
+                    best = { item, keyword: kw, transcript: alt, immediate: !!item.alwaysImmediate || !!cfg?.immediate, length };
                 }
             }
         }
