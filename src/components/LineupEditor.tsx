@@ -13,6 +13,7 @@ import { Point, defaultPositions, resolvePositions, roleMap } from '../utils/for
 import { useCgQueue, useCgQueueOnAir } from '../utils/cgQueue';
 import MatchupCardSettings from './MatchupCardSettings';
 import MatchLengthSettings from './MatchLengthSettings';
+import MatchSchedule from './MatchSchedule';
 import { teamColorSet } from '../utils/teamColor';
 
 // Mirror map for horizontally flipping left formation onto right formation
@@ -200,6 +201,14 @@ export default function LineupEditor() {
         setTeamMode('left');
     };
 
+    // 試合リストから選んだ組み合わせを OA 左右チームにする（上の OA左/右チームの選択と同じ）
+    const selectMatch = (left: string, right: string) => {
+        if (isDirty && !window.confirm('スタメン・控えに未登録の変更があります。破棄して試合を切り替えますか？')) return;
+        setIsDirty(false);
+        setOaLeftTeam(left);
+        setOaRightTeam(right);
+    };
+
     const handleResetDraft = () => {
         setDraft(registered ? normalizeLineup(registered) : emptyLineup());
         setIsDirty(false);
@@ -336,6 +345,9 @@ export default function LineupEditor() {
                         </select>
                     </div>
                 </div>
+
+                {/* 試合リスト: 試合日を選んで、その日の組み合わせから OA 左右チームを選ぶ */}
+                <MatchSchedule schools={activeSchools} oaLeftTeam={oaLeftTeam} oaRightTeam={oaRightTeam} onSelect={selectMatch} />
             </div>
 
             {/* 対戦カード（某対某）のタイトル・試合時間 */}
