@@ -92,14 +92,20 @@ export default function LineupEditor() {
         setTeamMode(mode);
     };
 
-    // 同じ選手は1か所にだけ置く（別の枠にいたら外してから入れる）
+    // 同じ選手は1か所にだけ置く。別の枠（スタメン・控えのどちらでも）にいた選手を選んだら、
+    // その枠には今この枠にいる選手を入れる（入れ替え。この枠が空なら元の枠は空になる）
     const handleAssign = (target: AssignTarget, playerId: string) => {
         setDraft(prev => {
             const starters = { ...prev.starters };
             const subs = [...prev.subs];
-            if (playerId) {
-                Object.keys(starters).forEach(k => { if (starters[k] === playerId) delete starters[k]; });
-                subs.forEach((id, i) => { if (id === playerId) subs[i] = ''; });
+            const current = target.kind === 'starter' ? (starters[target.slotId] || '') : (subs[target.index] || '');
+            if (playerId && playerId !== current) {
+                Object.keys(starters).forEach(k => {
+                    if (starters[k] !== playerId) return;
+                    if (current) starters[k] = current;
+                    else delete starters[k];
+                });
+                subs.forEach((id, i) => { if (id === playerId) subs[i] = current; });
             }
             if (target.kind === 'starter') {
                 if (playerId) starters[target.slotId] = playerId;
@@ -256,7 +262,7 @@ export default function LineupEditor() {
             <option value="">-- Select Player --</option>
             {availablePlayers.map(p => (
                 <option key={p.id} value={p.id}>
-                    #{p.number} - {p.name} ({p.position}){p.id === value ? '' : usedLabel(p.id)}
+                    #{p.number} - {p.name} ({p.position}){p.id === value ? '' : usedLabel(p.id)}{p.id !== value && value && usedLabel(p.id) ? ' ⇄ 入れ替え' : ''}
                 </option>
             ))}
         </select>
