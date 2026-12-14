@@ -326,6 +326,7 @@ export default function CGOperator() {
                     <LineupTelopButtons side="left" kind="formation" />
                     <PlayerGrid 
                         players={startersOf('left')}
+                        sortBy={hasRegisteredSide('left') ? 'none' : 'number'} // Lineups 登録済みなら PS1〜11 の順
                         selectedId={selectedPlayer?.id}
                         onSelect={p => setSelectedPlayerId(p.id)}
                     />
@@ -564,6 +565,7 @@ export default function CGOperator() {
                     <LineupTelopButtons side="right" kind="formation" />
                     <PlayerGrid 
                         players={startersOf('right')} 
+                        sortBy={hasRegisteredSide('right') ? 'none' : 'number'} // Lineups 登録済みなら PS1〜11 の順
                         selectedId={selectedPlayer?.id}
                         onSelect={p => setSelectedPlayerId(p.id)}
                     />
