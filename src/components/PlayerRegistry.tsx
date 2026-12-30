@@ -46,6 +46,19 @@ const DEFAULT_SCHOOLS = ['札幌創成', '札幌大谷', '帯広北', '北海'];
 /** 選手の所属校（古いデータで schoolName が無いときは teamId から推定） */
 export const schoolOfPlayer = (p: Player) => p.schoolName || (p.teamId === 'right' ? '札幌大谷' : '札幌創成');
 
+/** 背番号コンボボックスで選べる最大の番号（これより大きい番号は「その他」で入力） */
+const MAX_SELECT_NUMBER = 30;
+const SELECT_NUMBERS = Array.from({ length: MAX_SELECT_NUMBER }, (_, i) => String(i + 1));
+/** 選べない番号も他の番号と同じ白で出す。Chrome は select と同じ色 (white) だと無効用のグレーに戻すことがあるので、わずかに変える */
+const NUMBER_OPTION_STYLE = { color: '#fefefe' };
+
+/** その高校で登録済みの背番号（exceptId の選手は除く） */
+const usedNumbersOf = (players: Player[], school: string, exceptId?: string | null) => new Set(
+    players
+        .filter(p => p.id !== exceptId && schoolOfPlayer(p) === school)
+        .map(p => toHalfWidthNum(String(p.number ?? '')))
+);
+
 export default function PlayerRegistry() {
     const [players, setPlayers] = useSyncedState<Player[]>('roster', []);
     const [schools, setSchools] = useSyncedState<string[]>('school_list', DEFAULT_SCHOOLS);
@@ -70,7 +83,7 @@ export default function PlayerRegistry() {
     // Editing state
     const [editingPlayerId, setEditingPlayerId] = useState<string | null>(null);
 
-    // Number selection mode: '1'..'25' or 'custom'
+    // Number selection mode: '1'..'30' or 'custom'
     const [numberSelectMode, setNumberSelectMode] = useState<string>('1');
 
     const [form, setForm] = useState<Partial<Player>>({
@@ -337,14 +350,15 @@ export default function PlayerRegistry() {
             setPlayers(prev => [...(prev || []), newPlayer]);
         }
 
-        resetForm(targetSchool);
+        // 次の登録用に、登録済みでない一番若い番号を選ぶ（1〜30番がすべて登録済みなら「その他」）
+        const usedNumbers = usedNumbersOf(players || [], targetSchool, editingPlayerId).add(cleanNumber);
+        resetForm(targetSchool, SELECT_NUMBERS.find(n => !usedNumbers.has(n)) ?? '');
     };
 
     const handleStartEdit = (player: Player) => {
         setEditingPlayerId(player.id);
         const num = player.number || '1';
-        const isStandardNum = parseInt(num, 10) >= 1 && parseInt(num, 10) <= 25 && String(parseInt(num, 10)) === num;
-        setNumberSelectMode(isStandardNum ? num : 'custom');
+        setNumberSelectMode(SELECT_NUMBERS.includes(num) ? num : 'custom');
         
         const school = player.schoolName || (player.teamId === 'right' ? '札幌大谷' : '札幌創成');
 
@@ -384,12 +398,13 @@ export default function PlayerRegistry() {
         resetForm(selectedSchool);
     };
 
-    const resetForm = (schoolName: string) => {
+    // number が空のときは「その他 (直接入力)」にする
+    const resetForm = (schoolName: string, number = '1') => {
         setForm({
             schoolName,
             name: '',
             kana: '',
-            number: '1',
+            number,
             position: 'FW',
             grade: '',
             height: '',
@@ -410,7 +425,7 @@ export default function PlayerRegistry() {
             photoUrl: '',
             photoEnabled: true
         });
-        setNumberSelectMode('1');
+        setNumberSelectMode(number || 'custom');
     };
 
     // 選手を消した一覧を保存する。SDK の状態マージは空配列で既存の配列を上書きしないので、
@@ -442,6 +457,9 @@ export default function PlayerRegistry() {
             return p;
         }));
     };
+
+    // フォームで選んでいる高校の登録済み背番号（編集中の選手自身の番号は除く）
+    const formUsedNumbers = usedNumbersOf(players || [], form.schoolName || selectedSchool, editingPlayerId);
 
     const filteredPlayers = (players || []).filter(p => schoolOfPlayer(p) === selectedSchool);
 
@@ -600,7 +618,7 @@ export default function PlayerRegistry() {
                             </select>
                         </div>
 
-                        {/* Number (1-25 Select + Custom) */}
+                        {/* Number (1-30 Select + Custom) */}
                         <div className="form-group">
                             <label className="form-label">背番号 (Number)</label>
                             <div style={{ display: 'flex', gap: 8 }}>
@@ -610,8 +628,10 @@ export default function PlayerRegistry() {
                                     value={numberSelectMode} 
                                     onChange={e => handleNumberSelectChange(e.target.value)}
                                 >
-                                    {[...Array(25)].map((_, i) => (
-                                        <option key={i + 1} value={String(i + 1)}>{i + 1} 番</option>
+                                    {SELECT_NUMBERS.map(n => (
+                                        <option key={n} value={n} disabled={formUsedNumbers.has(n)} style={NUMBER_OPTION_STYLE}>
+                                            {n} 番{formUsedNumbers.has(n) ? '（登録済み）' : ''}
+                                        </option>
                                     ))}
                                     <option value="custom">その他 (直接入力)</option>
                                 </select>
