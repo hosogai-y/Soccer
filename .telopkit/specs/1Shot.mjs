@@ -62,6 +62,22 @@ t.children = [
     ...rest
 ];
 
+// ---- 身長・体重の単位（cm / kg）----
+// 数値が入っているときだけ出す（未登録なら単位も出さない）。スタッフは身長・体重を空で送るので、単位も出ない
+const UNIT_KEYS = { 'cm(単位)': '身長', 'kg(単位)': '体重' };
+const findNode = (nodes, name) => {
+    for (const n of nodes || []) {
+        const hit = n.name === name ? n : findNode(n.children, name);
+        if (hit) return hit;
+    }
+    return null;
+};
+for (const [name, key] of Object.entries(UNIT_KEYS)) {
+    const n = findNode(t.children, name);
+    if (!n) throw new Error(`${name} がありません`);
+    n.raw.visibilityCondition = { enabled: true, targetKeyexp: key, operator: 'gte', value: '0' };
+}
+
 // ---- customJs: 下段の切替エフェクト ----
 const MARK_START = '// ==== 1Shot 下段切替エフェクト (telopkit spec 1Shot.mjs) ====';
 const MARK_END = '// ==== /1Shot 下段切替エフェクト ====';
@@ -183,7 +199,11 @@ export default {
     samples: {
         '1Shot': [
             { mode: 'today', "Today's数値": '2' },
-            { mode: 'total', 'Total数値': '8' }
+            { mode: 'total', 'Total数値': '8' },
+            { '身長': '', '体重': '' },
+            { '身長': '172', '体重': '' },
+            { '身長': '', '体重': '65' },
+            { '役職表示': '1', 'ポジション': '監督', '背番号': '', '学年': '45', '学年単位': '歳', '身長': '', '体重': '' }
         ]
     }
 };

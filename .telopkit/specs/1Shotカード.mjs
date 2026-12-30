@@ -1,6 +1,7 @@
 // Pulled from telop "1Shotカード" by telopkit. Every node keeps its full editor props in `raw`.
 // Edit (or replace nodes with the short-hand), then: node .telopkit/telopkit.mjs push .telopkit/specs/1Shotカード.mjs
 // 参照_*: ダッシュボード／カスタム JS が img/Yellow1_15・Yellow2_15・Red_15.png を使うので、push で消えないよう非表示で参照しておく。
+// cm(単位) / kg(単位): 身長・体重に数値があるときだけ出す（1Shot と同じ）。
 export default {
   "title": "soccer",
   "canvas": {
@@ -94,8 +95,8 @@ export default {
                 {
                   "type": "rect",
                   "name": "エッジ左",
-                  "w": 4,
-                  "h": 54,
+                  "w": 6,
+                  "h": 66,
                   "raw": {
                     "x": -44.64734603858301,
                     "y": -4,
@@ -139,8 +140,8 @@ export default {
                 {
                   "type": "rect",
                   "name": "エッジ右",
-                  "w": 4,
-                  "h": 54,
+                  "w": 6,
+                  "h": 66,
                   "raw": {
                     "x": 18.35265396141699,
                     "y": -4,
@@ -184,8 +185,8 @@ export default {
                 {
                   "type": "rect",
                   "name": "ベースカラー",
-                  "w": 40,
-                  "h": 54,
+                  "w": 57,
+                  "h": 66,
                   "raw": {
                     "x": -38.64734603858301,
                     "y": -4,
@@ -225,8 +226,8 @@ export default {
                 {
                   "type": "rect",
                   "name": "カラー2",
-                  "w": 20,
-                  "h": 54,
+                  "w": 28.5,
+                  "h": 66,
                   "raw": {
                     "x": -10.14734603858301,
                     "y": -4,
@@ -265,8 +266,8 @@ export default {
                 {
                   "type": "rect",
                   "name": "グラデーションマット",
-                  "w": 40,
-                  "h": 54,
+                  "w": 57,
+                  "h": 66,
                   "raw": {
                     "x": -38.64734603858301,
                     "y": -4,
@@ -1245,6 +1246,12 @@ export default {
               "text": "cm",
               "w": 44,
               "raw": {
+                "visibilityCondition": {
+                  "enabled": true,
+                  "targetKeyexp": "身長",
+                  "operator": "gte",
+                  "value": "0"
+                },
                 "x": 320,
                 "y": -3,
                 "rotation": 0,
@@ -1355,6 +1362,12 @@ export default {
               "text": "kg",
               "w": 37,
               "raw": {
+                "visibilityCondition": {
+                  "enabled": true,
+                  "targetKeyexp": "体重",
+                  "operator": "gte",
+                  "value": "0"
+                },
                 "x": 423,
                 "y": -6,
                 "rotation": 0,
@@ -1536,27 +1549,79 @@ export default {
           "type": "image",
           "name": "参照_Yellow1_15",
           "src": "../../1Shotカード/img/Yellow1_15.png",
-          "w": 10,
-          "h": 10,
-          "visible": false
+          "raw": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "skewX": 0,
+            "skewY": 0,
+            "opacity": 1,
+            "visible": false,
+            "locked": false,
+            "blendMode": "normal",
+            "effects": [],
+            "width": 10,
+            "height": 10
+          }
         },
         {
           "type": "image",
           "name": "参照_Yellow2_15",
           "src": "../../1Shotカード/img/Yellow2_15.png",
-          "w": 10,
-          "h": 10,
-          "visible": false
+          "raw": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "skewX": 0,
+            "skewY": 0,
+            "opacity": 1,
+            "visible": false,
+            "locked": false,
+            "blendMode": "normal",
+            "effects": [],
+            "width": 10,
+            "height": 10
+          }
         },
         {
           "type": "image",
           "name": "参照_Red_15",
           "src": "../../1Shotカード/img/Red_15.png",
-          "w": 10,
-          "h": 10,
-          "visible": false
+          "raw": {
+            "x": 0,
+            "y": 0,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "pivotX": 0,
+            "pivotY": 0,
+            "skewX": 0,
+            "skewY": 0,
+            "opacity": 1,
+            "visible": false,
+            "locked": false,
+            "blendMode": "normal",
+            "effects": [],
+            "width": 10,
+            "height": 10
+          }
         }
       ]
     }
-  ]
+  ],
+  "samples": {
+    "1Shotカード": [
+      { "身長": "", "体重": "" },
+      { "身長": "172", "体重": "", "カード": "img/Yellow1_15.png" },
+      { "身長": "", "体重": "65", "カード": "img/Red_15.png" }
+    ]
+  }
 };
