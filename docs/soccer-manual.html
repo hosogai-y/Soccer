@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoccerCast 操作説明書</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --paper: #fff; --ink: #1d2330; --muted: #5b6475; --line: #dde1e8;
+    --accent: #1f6feb; --green: #198754; --cyan: #0a8fb0; --amber: #b7791f; --red: #c0392b; --pv: #e68a00;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.75 "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; }
+  .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); max-width: 1240px; margin: 0 auto; }
+  nav.toc { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 28px 18px; border-right: 1px solid var(--line); background: var(--paper); }
+  nav.toc .brand { font-weight: 800; font-size: 1.15rem; margin-bottom: 4px; }
+  nav.toc .sub { color: var(--muted); font-size: .8rem; margin-bottom: 18px; }
+  nav.toc ol { margin: 0; padding-left: 1.3em; }
+  nav.toc li { margin: 4px 0; }
+  nav.toc ol ol { padding-left: 1em; font-size: .86rem; }
+  nav.toc a { color: var(--ink); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); }
+  main { padding: 36px 48px 80px; min-width: 0; }
+  header.cover { background: linear-gradient(135deg, #12351f, #1b4d8c); color: #fff; border-radius: 14px; padding: 30px 34px; margin-bottom: 36px; }
+  header.cover h1 { margin: 0 0 6px; font-size: 1.9rem; }
+  header.cover p { margin: 0; opacity: .9; }
+  section { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 26px 32px; margin-bottom: 28px; }
+  h2 { margin: 0 0 14px; font-size: 1.45rem; padding-bottom: 8px; border-bottom: 3px solid var(--accent); }
+  h2 .num { color: var(--accent); margin-right: 6px; }
+  h3 { margin: 26px 0 8px; font-size: 1.12rem; }
+  h4 { margin: 18px 0 6px; font-size: 1rem; color: var(--muted); }
+  p { margin: 8px 0; }
+  .where { display: inline-block; font-size: .8rem; background: #eef3ff; color: var(--accent); border: 1px solid #cfdcff; border-radius: 999px; padding: 1px 10px; margin-bottom: 8px; }
+  .ui { display: inline-block; background: #eef0f4; border: 1px solid #cfd4dc; border-radius: 5px; padding: 0 6px; font-size: .9em; white-space: nowrap; }
+  kbd { display: inline-block; background: #fff; border: 1px solid #aab; border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; font: .85em/1.6 Consolas, monospace; }
+  .say { display: inline-block; background: #e8f7ee; border: 1px solid #b6e2c6; color: #14532d; border-radius: 5px; padding: 0 7px; font-size: .92em; }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 10px 0; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 8px 12px 8px 46px; margin: 6px 0; background: #fafbfc; border: 1px solid var(--line); border-radius: 8px; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 12px; top: 9px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: .85rem; display: grid; place-items: center; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: .92rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f1f3f6; white-space: nowrap; }
+  .note, .warn, .tip { border-radius: 8px; padding: 10px 14px; margin: 12px 0; font-size: .93rem; }
+  .note { background: #eef5ff; border-left: 4px solid var(--accent); }
+  .warn { background: #fff4e5; border-left: 4px solid var(--pv); }
+  .tip  { background: #ecf8f0; border-left: 4px solid var(--green); }
+  .note b:first-child, .warn b:first-child, .tip b:first-child { margin-right: 4px; }
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin: 14px 0; }
+  .flow .box { flex: 1 1 130px; background: #f4f7fb; border: 1px solid #c9d6ea; border-radius: 8px; padding: 10px 12px; font-size: .88rem; }
+  .flow .box b { display: block; font-size: .95rem; margin-bottom: 2px; }
+  .flow .arrow { display: grid; place-items: center; padding: 0 6px; color: var(--accent); font-weight: 800; font-size: 1.2rem; }
+  .screen { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 8px; margin: 12px 0; font-size: .84rem; }
+  .screen div { border: 1px dashed #9fb0c8; border-radius: 8px; padding: 10px; background: #f8fafc; }
+  .screen div b { display: block; margin-bottom: 4px; }
+  .pill-left { color: var(--green); font-weight: 700; }
+  .pill-right { color: var(--cyan); font-weight: 700; }
+  .pv { color: var(--pv); font-weight: 700; }
+  ul { margin: 6px 0; padding-left: 1.4em; }
+  li { margin: 2px 0; }
+  footer { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 30px; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.toc { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    main { padding: 20px 14px; }
+    section { padding: 18px; }
+    .screen { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff; font-size: 11pt; }
+    .layout { display: block; }
+    nav.toc { display: none; }
+    main { padding: 0; }
+    section { break-inside: auto; border: 0; padding: 0 0 12px; }
+    h2 { break-after: avoid; }
+    header.cover { background: #1b4d8c; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc">
+  <div class="brand">⚽ SoccerCast</div>
+  <div class="sub">操作説明書</div>
+  <ol>
+    <li><a href="#overview">全体の流れと画面</a></li>
+    <li><a href="#teams">チームの新規登録・編集</a></li>
+    <li><a href="#players">選手の登録・編集</a>
+      <ol><li><a href="#players-form">1人ずつ登録</a></li><li><a href="#players-photo">顔写真</a></li><li><a href="#players-bulk">まとめて読み込み</a></li><li><a href="#players-staff">監督・コーチ</a></li></ol></li>
+    <li><a href="#schedule">試合の組み合わせ</a></li>
+    <li><a href="#lineups">試合開始前の Lineups</a>
+      <ol><li><a href="#lineups-members">スタメン・控え</a></li><li><a href="#lineups-formation">陣形</a></li><li><a href="#lineups-others">対戦カード・試合時間</a></li></ol></li>
+    <li><a href="#operation">試合操作画面（CG Operation）</a>
+      <ol><li><a href="#op-layout">画面の配置</a></li><li><a href="#op-score">得点・タイマー</a></li><li><a href="#op-oneshot">1Shot・カード</a></li><li><a href="#op-sub">気象・選手交代</a></li><li><a href="#op-queue">CG Queue List</a></li><li><a href="#op-clear">クリアとショートカット</a></li><li><a href="#op-pv">PV モード</a></li><li><a href="#op-pk">PK戦・スタッツ</a></li><li><a href="#op-log">当日操作ログ</a></li></ol></li>
+    <li><a href="#data">データの保存・読み込み</a></li>
+    <li><a href="#voice">Voice Keywords と音声認識</a>
+      <ol><li><a href="#voice-how">音声認識の仕組み</a></li><li><a href="#voice-use">音声送出の使い方</a></li><li><a href="#voice-say">話し方の例</a></li><li><a href="#voice-keywords">Voice Keywords タブ</a></li><li><a href="#voice-commands">操作コマンド一覧</a></li><li><a href="#voice-tips">うまく認識させるコツ</a></li></ol></li>
+  </ol>
+</nav>
+
+<main>
+<header class="cover">
+  <h1>SoccerCast 操作説明書</h1>
+  <p>サッカー中継 CG 送出ダッシュボード（TelopHub）の準備から本番操作、音声送出までの手順</p>
+</header>
+
+<!-- ============================================================ 1 -->
+<section id="overview">
+  <h2><span class="num">1</span>全体の流れと画面</h2>
+  <p>準備は次の順で進めます。上から順に済ませておけば、本番は <b>CG Operation</b> 画面だけで操作できます。</p>
+  <div class="flow">
+    <div class="box"><b>① Team Settings</b>チームを登録</div><div class="arrow">›</div>
+    <div class="box"><b>② Player Registry</b>選手・写真・監督</div><div class="arrow">›</div>
+    <div class="box"><b>③ Lineups（上段）</b>試合の組み合わせ</div><div class="arrow">›</div>
+    <div class="box"><b>④ Lineups</b>スタメン・控え・陣形</div><div class="arrow">›</div>
+    <div class="box"><b>⑤ CG Operation</b>本番の送出</div><div class="arrow">›</div>
+    <div class="box"><b>⑥ Data</b>保存・読み込み</div>
+  </div>
+  <h3>画面上部のメニュー</h3>
+  <table>
+    <tr><th>メニュー</th><th>内容</th></tr>
+    <tr><td class="ui">CG Operation</td><td>本番の CG 送出画面（得点・タイマー・1Shot・交代・音声送出など）</td></tr>
+    <tr><td class="ui">Player Registry</td><td>高校・選手・顔写真・監督／コーチの登録</td></tr>
+    <tr><td class="ui">Lineups</td><td>当日の OA チーム、試合リスト、スタメン・控え・陣形、対戦カード、試合時間、当日操作ログ</td></tr>
+    <tr><td class="ui">Team Settings</td><td>チーム名・チームカラー・各 CG でのチーム名の表記</td></tr>
+    <tr><td class="ui">Data</td><td>すべてのデータを ZIP で保存・読み込み</td></tr>
+    <tr><td class="ui">Voice Keywords</td><td>音声で操作するときのキーワード設定</td></tr>
+  </table>
+  <p>右上には <span class="ui">PVモード OFF / ON</span> のスイッチと、TelopHub との接続状態（<span class="ui">Connected</span> / <span class="ui">Disconnected</span>）が出ます。<b>Disconnected のときは送出も保存もできません。</b></p>
+  <div class="note"><b>共有について:</b> 登録した内容は TelopHub につながっている全端末で共有されます。ただし、音声送出のモード、認識エンジン、試合リストで表示している日付、PV モードは端末ごと（PV モードはタブごと）です。</div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="teams">
+  <h2><span class="num">2</span>チームの新規登録・編集</h2>
+  <span class="where">メニュー: Team Settings</span>
+  <h3>新しいチームを登録する</h3>
+  <ol class="steps">
+    <li><span class="ui">➕ 新規チーム登録</span> を押します。</li>
+    <li><b>１）チーム名（正式名称）</b>を入力します（例: 札幌創成）。大会の登録名で、選手の所属の名前にもなります。<b>必須です。</b></li>
+    <li><b>２）チームカラー</b>を選びます。帯やザブトン（チーム名の背景）の色になります。
+      <ul>
+        <li><span class="ui">2色にする</span>: カラー2がザブトンの右半分の色になります。</li>
+        <li><span class="ui">エッジあり</span>: ザブトンの左右に 4px の縁を付けます。</li>
+        <li>「ザブトン見本」で見た目を確認できます。</li>
+      </ul></li>
+    <li><b>テロップ送出時のチーム名表記</b>を入力します。空欄の場合はチーム名が使われます。
+      <table>
+        <tr><th>項目</th><th>使われる場所</th></tr>
+        <tr><td>３）小得点のチーム名表記</td><td>常時表示のスコア帯。2〜3文字の略称がおすすめ（例: 創成）</td></tr>
+        <tr><td>４）１SHOT上段のチーム名表記</td><td>選手紹介（1Shot）の左上の所属</td></tr>
+        <tr><td>５）大得点のチーム名表記</td><td>試合開始前・ハーフタイムなどの大得点、対戦カード</td></tr>
+        <tr><td>６）フォーメーションの設定</td><td>基本フォーメーション（4-4-2 など）と、フォーメーション CG の上に出る学校名</td></tr>
+      </table></li>
+    <li>「送出表記プレビュー」で見え方を確認し、<span class="ui">💾 チーム設定を保存してテロップに反映</span> を押します。</li>
+  </ol>
+  <h3>チームを編集・削除する</h3>
+  <ul>
+    <li>「登録チーム一覧」で、編集したいチームを選ぶと設定の編集画面になります。直したら同じく <span class="ui">💾 チーム設定を保存してテロップに反映</span> を押します。</li>
+    <li>一覧の <span class="ui">OA左</span> <span class="ui">OA右</span> の印は、今日 OA に出すチームを表します（Lineups で設定）。</li>
+    <li><span class="ui">🗑️ チーム削除</span> で削除できます。</li>
+  </ul>
+  <div class="warn"><b>注意:</b> チームを削除すると、Player Registry のそのチームの選手と監督・コーチも一緒に削除され、元に戻せません。必要なら先に <a href="#data">Data</a> で保存しておいてください。</div>
+  <p>「チーム設定の無い高校」には、Player Registry にだけ残っている高校（以前に削除したチームなど）が出ます。不要なら <span class="ui">🗑️ 削除</span> で消せます。</p>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="players">
+  <h2><span class="num">3</span>選手の登録・編集</h2>
+  <span class="where">メニュー: Player Registry</span>
+  <p>上部で高校を選ぶと、その高校の選手一覧と登録フォームが出ます。新しい高校は <span class="ui">➕ 高校追加</span> で追加できます（チーム名・カラーは <a href="#teams">Team Settings</a> で設定します）。</p>
+
+  <h3 id="players-form">1人ずつ登録・編集する</h3>
+  <ol class="steps">
+    <li>フォーム「➕ 選手新規登録」に入力します。
+      <table>
+        <tr><th>項目</th><th>説明</th></tr>
+        <tr><td>高校名（所属チーム）</td><td>所属する高校</td></tr>
+        <tr><td>背番号</td><td>1〜の番号から選ぶか「その他（直接入力）」</td></tr>
+        <tr><td>氏名</td><td>例: 月舘 汰壱</td></tr>
+        <tr><td><b>ふりがな（音声送出用）</b></td><td>例: つきだて たいち。<b>姓と名の間に空白</b>を入れます。音声で選手を呼ぶときの照合に使います</td></tr>
+        <tr><td>ポジション・学年・身長・体重</td><td>1Shot などの CG に出ます</td></tr>
+        <tr><td>Today'sゴール／今大会通算／累積イエロー</td><td>Today'sゴールを入れると大会通算も自動で更新されます</td></tr>
+        <tr><td>顔写真</td><td><span class="ui">📁 画像を選ぶ</span> でアップロード。<span class="ui">写真送出: ON/OFF</span> で選手ごとに写真を出すかを決めます</td></tr>
+        <tr><td>プロ2コメント（最大5個）</td><td>1Shot のコメント。<span class="ui">🟨 黄色フラグ</span> を ON にすると黄色デザインで出ます</td></tr>
+      </table></li>
+    <li><span class="ui">➕ 選手を登録</span> を押します。</li>
+    <li>直すときは、一覧の <span class="ui">編集</span> を押してフォームで修正し、<span class="ui">💾 選手情報を更新</span> を押します。削除は <span class="ui">削除</span> です。</li>
+  </ol>
+  <div class="tip"><b>ヒント:</b> 一覧で「ふりがな未登録」と出ている選手は、音声送出で漢字から読みを推測するため読み違えることがあります。音声を使うなら登録しておきましょう。</div>
+
+  <h3 id="players-photo">顔写真をまとめて登録する</h3>
+  <ul>
+    <li><span class="ui">🖼️ 写真をまとめて登録</span>: 選んだ写真を、今選んでいる高校の選手に割り当てます。<b>ファイル名は「背番号 氏名.png」</b>にしてください。</li>
+    <li><span class="ui">📁 フォルダごと登録</span>: 高校名のフォルダ（またはそれをまとめた親フォルダ）を選ぶと、フォルダ名を高校名として割り当てます。</li>
+    <li><span class="ui">🧹 使っていない写真を整理</span>: どの選手にも使われていない写真を TelopHub から削除します。</li>
+    <li>上部の <span class="ui">顔写真送出: 一括 ON / 一括 OFF</span> で、全選手の写真の出し入れをまとめて切り替えられます。</li>
+  </ul>
+
+  <h3 id="players-bulk">CSV / JSON でまとめて読み込む・書き出す</h3>
+  <ul>
+    <li><span class="ui">📤 CSV 書き出し</span> / <span class="ui">📤 JSON 書き出し</span>: 選んだ学校（または全チーム）の選手・監督・コーチを書き出します。CSV は Excel で開けます。</li>
+    <li><span class="ui">📥 CSV / JSON 読み込み</span>: 同じ学校・同じ氏名の選手は上書きし、それ以外は追加します。ファイルに無い選手は残ります。監督・コーチはファイルの内容に置き換わります。背番号が無い選手は登録されません。</li>
+    <li><span class="ui">🗑️（高校名）の選手を一括削除</span>: その高校の選手を全員削除します（監督・コーチ、写真ファイルは残ります）。元に戻せません。</li>
+  </ul>
+
+  <h3 id="players-staff">監督・コーチ（スタッフ）</h3>
+  <p>選手一覧の下の「🧑‍💼 スタッフ」欄で登録します。1枠目は監督で固定、2枠目以降は役職（コーチ・総監督・部長など）を入力します。氏名・ふりがな・年齢・プロ2コメント（黄色指定あり）を入れると、CG Operation で監督・コーチの 1Shot を出せます。</p>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="schedule">
+  <h2><span class="num">4</span>試合の組み合わせ</h2>
+  <span class="where">メニュー: Lineups ＞ 当日OAチーム設定 ＞ 📅 試合リスト</span>
+  <p>大会の日程をあらかじめ登録しておき、当日は一覧から選ぶだけで OA の左右チームを切り替えられます。1日に何試合でも登録できます。</p>
+  <ol class="steps">
+    <li><b>試合日を指定:</b> 登録欄の日付に試合日を入れます。</li>
+    <li><b>組み合わせを登録:</b> 左チーム・右チームを選び、必要ならメモ（例: 第1試合 10:00）を入れて <span class="ui">＋ 試合を登録</span> を押します。左右に同じチームは登録できません。</li>
+    <li><b>試合日を選択:</b> 「試合日」のコンボボックスで日付を選びます。「2026/12/14（月）今日（3試合）」のように試合数も出ます。最初は今日（今日の試合が無ければいちばん近い今後の日）が選ばれています。</li>
+    <li><b>試合を選択:</b> その日の試合リストで、出す試合の <span class="ui">この試合を選択</span> を押します。OA左／OA右チームがその組み合わせになり、「● 選択中」と表示されます。</li>
+  </ol>
+  <ul>
+    <li><b>起動時の自動選択:</b> SoccerCast を起動したとき、試合日が PC の日付と同じ試合があれば、自動で OA 左右チームに選ばれます。1日に複数あるときはリストのいちばん上の試合です。自動で選ぶのは1日1回で、そのあと手で選んだチームは開き直しても変わりません（左右とも未選択のときは選び直します）。</li>
+    <li><span class="ui">▲</span> <span class="ui">▼</span> で同じ日の中の順番を入れ替え、<span class="ui">削除</span> で試合を消せます。</li>
+    <li>上の「⬅️ OA左チーム (HOME)」「➡️ OA右チーム (AWAY)」で、試合リストを使わずに直接選ぶこともできます。</li>
+    <li>ここで選んだ左右チームが、Player Registry・CG Operation（選手一覧・スコアのチーム名・テロップ）に反映されます。</li>
+  </ul>
+  <div class="warn"><b>注意:</b> スタメン・控えに未登録の変更があるときに別の試合を選ぶと、確認メッセージが出ます。先に「メンバー登録/更新」を押してから切り替えてください。</div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="lineups">
+  <h2><span class="num">5</span>試合開始前の Lineups</h2>
+  <span class="where">メニュー: Lineups</span>
+
+  <h3 id="lineups-members">スターティングメンバーと控えを登録する</h3>
+  <ol class="steps">
+    <li><span class="ui">⬅️ 左チーム</span> / <span class="ui">➡️ 右チーム</span> で、編集するチームを切り替えます。</li>
+    <li>「スターティングメンバー」で PS1〜11（GK・DF・MF・FW の枠）に選手を選びます。この順番が CG Operation のスタメン一覧の並び順になります。</li>
+    <li>「控え選手」の各枠に選手を選びます。</li>
+    <li><span class="ui">✅（チーム名）メンバー登録/更新</span> を押して確定します。左右それぞれのチームで行います。</li>
+  </ol>
+  <div class="note"><b>入れ替え:</b> すでに選手が入っている枠で、ほかの枠にいる選手を選ぶと、2人が入れ替わります（スタメン同士・控え同士・スタメンと控えの間のどれでも）。選択リストではほかの枠にいる選手に「[控え3] ⇄ 入れ替え」のように表示されます。空の枠で選んだときは移動になり、元の枠が空きます。</div>
+  <ul>
+    <li>右上に「● 未登録の変更あり」と出ている間は、まだ確定していません。<span class="ui">変更を破棄</span> で登録済みの状態に戻せます。</li>
+    <li>メンバー登録をしていないチームは、CG Operation でフォーメーション・控え選手の CG を出せません。</li>
+  </ul>
+
+  <h3 id="lineups-formation">陣形（フォーメーション）を調整する</h3>
+  <ul>
+    <li>「陣形フォーメーション」のボードで、プレートをドラッグして位置を微調整できます。クリックで選んで矢印キーで 1px、<kbd>Shift</kbd>+矢印で 10px 動きます。</li>
+    <li>「基本フォーメーション (System)」を変えると、その布陣の標準配置になります。<span class="ui">↺ 標準配置に戻す</span> で戻せます。</li>
+    <li><span class="ui">⚡ 左ベースで反転適用 (Mirror Left)</span>: 左チームの配置を左右反転して右チームに適用します。</li>
+    <li>配置は「メンバー登録/更新」で保存されます。送出中ならその場で、未送出なら次の TAKE から反映されます。</li>
+  </ul>
+
+  <h3 id="lineups-others">対戦カード・試合時間・初期化</h3>
+  <ul>
+    <li><b>🆚 対戦カード:</b> タイトル（文字版）とタイトル画像（画像版）、試合時間の表記を設定します。送出は CG Operation のタイマーの下のボタンから行います。</li>
+    <li><b>⏱ 試合時間:</b> 前後半・延長の分数を設定します（高校・プロのプリセットあり）。この分数を超えた時刻は自動でアディショナルタイムとして記録されます。</li>
+    <li><b><span class="ui">🔄 Lineups を初期状態にする</span>:</b> OA 左右チームを未選択にし、全学校のスタメン・控えを空にします（交代済みの印も外します）。あわせて 1Shot の選択を外し、CG Queue List を空にします。登録した選手・陣形の配置・チーム設定・試合リストは消えません。</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="operation">
+  <h2><span class="num">6</span>試合操作画面（CG Operation）</h2>
+  <span class="where">メニュー: CG Operation</span>
+
+  <h3 id="op-layout">画面の配置</h3>
+  <div class="screen">
+    <div><b class="pill-left">左チーム</b>監督・スタッフの 1Shot<br>フォーメーション CG ボタン<br>スタメン一覧（PS1〜11 順）<br>Subs（控え）一覧・控え選手 CG ボタン</div>
+    <div><b>中央</b>🎙 音声送出<br>タブ: ⚽ 試合スコア & タイマー & 1Shot ／ 🥅 PK戦 ／ 📊 スタッツ<br>気象・選手交代 1枚／2枚<br>CG Queue List（待機キュー）<br>🛠️ CG Controls（全テロップの直接操作。普段はたたんだまま）</div>
+    <div><b class="pill-right">右チーム</b>左チームと同じ構成</div>
+  </div>
+  <p>左右の選手一覧で選手をクリックすると、中央の 1Shot パネルの対象になります。交代でスタメンから下がった選手はグレーで表示されます。</p>
+  <div class="note"><b>送出の基本ルール:</b> CG を TAKE すると、ほかの CG は自動で消えます（小得点・タイマー・アディショナルタイムは残ります）。同じ CG がすでに出ているときは、消さずに中身だけ差し替えます（UPDATE）。</div>
+
+  <h3 id="op-score">得点・タイマー</h3>
+  <h4>得点（スコアパネル）</h4>
+  <ul>
+    <li>左右チームの得点を +/− で操作します。チーム名は Lineups の OA チームと Team Settings の表記で決まります。</li>
+    <li><span class="ui">小得点 TAKE</span> / <span class="ui">小得点 HIDE</span>、<span class="ui">大得点 TAKE</span> / <span class="ui">大得点 HIDE</span> で送出します。</li>
+    <li><span class="ui">🔄 サイド反転</span>: 左右のチームを入れ替えます（ハーフタイムのサイドチェンジ）。</li>
+    <li>大得点の終了表示（前半終了・試合終了など）はタイマーの前後半と得点から自動で決まります。</li>
+    <li><span class="ui">大得点を得点者込みで送出</span> を ON にすると得点者も出ます。得点者が多いときは <span class="ui">▶ カットチェンジ</span> で次の 4 件に切り替えます。</li>
+  </ul>
+  <h4>タイマー</h4>
+  <ul>
+    <li><span class="ui">⏱️ タイマーON</span> / <span class="ui">⏱️ タイマーOFF</span> で試合時計を動かします。前半・後半・延長を選ぶと当日ログに「〇〇開始」が記録されます。</li>
+    <li><span class="ui">プリセット 微調整</span> で時刻を合わせ直せます。CG の時計がずれたときは時刻の再同期ボタンを押します。</li>
+    <li>アディショナルタイムは分数を選んで送出します。</li>
+    <li>タイマーの下に対戦カードの <span class="ui">文字</span> / <span class="ui">画像</span> の送出ボタンがあります。</li>
+  </ul>
+
+  <h3 id="op-oneshot">1Shot・カード（選手紹介・警告）</h3>
+  <ol class="steps">
+    <li>左右の選手一覧で選手を選びます（監督・コーチは各チームの上部から）。</li>
+    <li>「💬 プロ2コメント選択」で出すコメントを選び、黄色表示の ⚪ OFF / 🟨 ON を選びます。顔写真の有無も確認できます。</li>
+    <li>出す CG のボタンを押します: 🎴 1Shot（プロ2表示）／ ⚽ Today'sゴール ／ 🏆 Totalゴール ／ 🟨 イエロー 1枚 ／ 🟨🟨 イエロー 2枚（レッドへ切り替わる演出）／ 🟥 レッドカード。</li>
+    <li>すぐ出さずに待機させたいときは <span class="ui">Q登録</span> で CG Queue List に入れます。</li>
+  </ol>
+  <ul>
+    <li><span class="ui">⚽ ゴール記録</span>: 当日操作ログにゴールを記録し、チーム得点と Today/Total ゴールを +1 します。PK で決めたときは <span class="ui">PKゴール</span>（大得点の得点者に (P) が付きます）。</li>
+  </ul>
+
+  <h3 id="op-sub">気象・選手交代</h3>
+  <ul>
+    <li><b>🌤️ 気象情報:</b> 天候・気温・湿度を入れて送出します。気温・湿度だけを出す設定もあります。</li>
+    <li><b>🔄 選手交代 1枚 ／ 2枚同時:</b> チームと OUT 選手・IN 選手を選び、<span class="ui">TAKE 交代1枚</span> / <span class="ui">TAKE 交代2枚</span> を押します。交代は当日操作ログに記録されます。交代済みの選手は選択リストで「（交代済）」と表示されます。</li>
+  </ul>
+
+  <h3 id="op-queue">CG Queue List（待機キュー）</h3>
+  <p>出す予定の CG を順番に並べておき、1ボタンで順に送出する機能です。</p>
+  <ul>
+    <li>各パネルの <span class="ui">Q登録</span> でリストに追加します。<span class="ui">⋮⋮</span> をドラッグして並べ替えられます。</li>
+    <li>項目をクリックして選び、<span class="ui">TAKE NEXT (w/ Clear)</span> で送出します。送出した項目は「送出済み」になり、次の項目に進みます。</li>
+    <li>送出中の CG は赤いボタンで HIDE できます。</li>
+    <li><span class="ui">交代反映</span>: 選手交代の項目を Lineups（スタメン・控え）に反映します。</li>
+    <li><span class="ui">送出済み 選択OFF</span> / <span class="ui">送出済み 一括OFF</span> で送出済みの印を外せます。<span class="ui">一括削除</span> でリストを空にします。</li>
+  </ul>
+
+  <h3 id="op-clear">クリアとキーボードショートカット</h3>
+  <table>
+    <tr><th>操作</th><th>キー</th><th>内容</th></tr>
+    <tr><td class="ui">🧹 CGクリア</td><td><kbd>F4</kbd></td><td>小得点・タイマー・アディショナルタイム以外の CG を消す</td></tr>
+    <tr><td class="ui">⛔ Allクリア</td><td>—</td><td>小得点・タイマー・アディショナルタイムも含めてすべて消す</td></tr>
+    <tr><td class="ui">▶ ONAIRへ送出</td><td><kbd>F1</kbd></td><td><span class="pv">PV モード中だけ</span>: PV モニターの CG を OA に送出</td></tr>
+    <tr><td class="ui">ONAIR CGクリア</td><td><kbd>F3</kbd></td><td><span class="pv">PV モード中だけ</span>: OA に出ている CG を消す（小得点・タイマー・AT は残す）</td></tr>
+  </table>
+
+  <h3 id="op-pv">PV モード（送出前の確認）</h3>
+  <p>右上の <span class="ui">PVモード OFF</span> を押すと <span class="pv">🟧 PVモード ON</span> になり、画面上部にオレンジの帯が出ます。</p>
+  <ul>
+    <li>PV モード中の TAKE・HIDE・CGクリアは <b>OA に出ず</b>、画面に重なる「PV モニター」にだけ出ます。得点の +1 など、送出中の CG の更新は今まで通り OA に反映されます。</li>
+    <li>PV モニターで確認したら <span class="ui">▶ ONAIRへ送出</span>（<kbd>F1</kbd>）で OA に出します。CG ごとの <span class="ui">OA</span> ボタンで 1つだけ出すこともできます。</li>
+    <li>PV モニターは見出しをドラッグで移動、S/M/L で大きさ変更、<span class="ui">拡大</span> で全画面表示、<span class="ui">外部モニター出力</span> で別ウィンドウに出せます。<span class="ui">PVクリア</span> で PV モニターの CG を消します。</li>
+    <li>PV モードはこのタブだけの設定で、<b>再読み込みすると必ず OFF</b> に戻ります。</li>
+  </ul>
+
+  <h3 id="op-pk">PK戦・スタッツ</h3>
+  <ul>
+    <li><b>🥅 PK戦 入力 & CG:</b> 1本ごとに成功・失敗を入力し、左上PK またはセンターPK で送出します。6本目以降（サドンデス）は鍵（🔒／🔓）が開くと入力でき、CG の表示も 5本ずつ先に進みます（「6本目以降を手動で常に解放する」で常に入力可）。先攻・後攻の入れ替えもできます。PK戦の結果込みの大得点もここから送出します。</li>
+    <li><b>📊 スタッツ:</b> シュート・FK・CK・イエロー・レッドを左右チームごとに入力して送出します。左右反転ボタンもあります。</li>
+  </ul>
+
+  <h3 id="op-log">当日操作ログ</h3>
+  <span class="where">メニュー: Lineups ＞ 📝 当日操作ログ</span>
+  <ul>
+    <li>ゴール・交代・前後半の開始などが自動で記録されます。手入力で追加することもできます（時刻を空欄にすると今のタイマーの時刻で記録）。</li>
+    <li>記録をダブルクリックすると編集できます（時刻・選手・アディショナルタイムなど）。</li>
+    <li>ログの得点・ゴール数・前後半で CG Operation を更新するボタンと、小得点 0-0・タイマー 0:00・前半に戻すボタンがあります（戻したときの当日ログは過去ログに保管されます）。</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="data">
+  <h2><span class="num">7</span>データの保存・読み込み</h2>
+  <span class="where">メニュー: Data</span>
+  <p>選手・チーム設定・ラインナップ・スコア・タイマー・PK・スタッツ・各テロップの中身を、<b>顔写真ごと 1つの ZIP ファイル</b>に保存・復元できます。</p>
+  <h3>保存する</h3>
+  <ol class="steps">
+    <li>「今のデータ」で、選手数・顔写真の数・TelopHub の接続を確認します。</li>
+    <li><span class="ui">💾 今の状態を保存</span> を押すと、ZIP ファイルがダウンロードされます。</li>
+  </ol>
+  <h3>読み込む</h3>
+  <ol class="steps">
+    <li><span class="ui">📂 保存ファイルを読み込む</span> を押して、保存した ZIP を選びます。</li>
+    <li>保存日時・選手数・写真の枚数が表示されるので、確認して OK を押します。</li>
+  </ol>
+  <div class="warn"><b>注意:</b> 読み込むと、今のダッシュボードのデータは<b>全部置き換わります</b>。読み込む前に今の状態を保存しておくと安心です。写真のアップロードがあるため、TelopHub に接続している必要があります。</div>
+  <div class="tip"><b>おすすめ:</b> 準備が終わったとき・試合の前後・大会日ごとに保存しておくと、トラブル時にすぐ戻せます。選手名簿だけなら Player Registry の CSV / JSON 書き出し、音声キーワードだけなら Voice Keywords の JSON 保存も使えます。</div>
+  <div class="note"><b>再読み込みで古いデータに戻るとき:</b> 画面のデータは各ブラウザにも保存されています。あるブラウザだけ古い内容に戻る場合は、正しい端末で ZIP を保存してから、戻ってしまうブラウザのサイトデータを削除し（<kbd>F12</kbd> → Application → Clear site data）、再読み込みしてください。</div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="voice">
+  <h2><span class="num">8</span>Voice Keywords と音声認識</h2>
+  <p>CG Operation の「🎙 音声送出」を使うと、話した言葉で選手と CG を選び、TAKE やクリアなどの操作ができます。</p>
+
+  <h3 id="voice-how">音声認識の仕組み</h3>
+  <div class="flow">
+    <div class="box"><b>① マイク</b>話し終わった1区切りごとに認識</div><div class="arrow">›</div>
+    <div class="box"><b>② 認識エンジン</b>音声 → 文字（候補を複数）</div><div class="arrow">›</div>
+    <div class="box"><b>③ 読みがなに変換</b>漢字かな混じり → カタカナ（辞書は端末内）</div><div class="arrow">›</div>
+    <div class="box"><b>④ 照合</b>選手名・背番号・チーム・キーワードと比べる</div><div class="arrow">›</div>
+    <div class="box"><b>⑤ 確認カード</b>TAKE / Q登録 / 取消<br>（すぐ実行の項目は即実行）</div>
+  </div>
+  <h4>認識エンジン（端末ごとに選択）</h4>
+  <table>
+    <tr><th>設定</th><th>内容</th></tr>
+    <tr><td>自動</td><td>ネットにつながっていればオンライン、なければオフライン</td></tr>
+    <tr><td>オンライン（ブラウザ）</td><td>Chrome / Edge の音声認識。精度は高いが、音声をブラウザ提供元のサーバーに送るためネットが必要</td></tr>
+    <tr><td>オフライン（端末内）</td><td>端末の中だけで認識（Vosk）。ネット不要</td></tr>
+  </table>
+  <h4>話した言葉の判定の順番</h4>
+  <ol>
+    <li><b>選手交代・気象・得点者の言い方</b>か（「13番アウト 20番イン」「気温22度 湿度81」「前半39分 創成 10番」）→ それぞれの確認カード</li>
+    <li><b>Voice Keywords のキーワード</b>か（「大得点」「CGクリア」「テイク」など）→ CG の TAKE や操作</li>
+    <li><b>選手名・背番号と CG の呼び方</b>（「13番 浅田」「浅田 イエロー」）→ 1Shot / 1Shotカードの確認カード</li>
+  </ol>
+  <p>照合はふりがなをカタカナにそろえて比べるため、「さとう」「サトウ」「サトー」の違いは気にしなくて大丈夫です。チームは「左／右」、学校名、チームカラー（「赤の13番」）で指定できます。チームカラーの呼び方は Team Settings の色から自動で決まります。</p>
+
+  <h3 id="voice-use">音声送出の使い方</h3>
+  <span class="where">CG Operation ＞ 🎙 音声送出</span>
+  <ol class="steps">
+    <li><span class="ui">音声優先</span> を押します（開いたときは必ず <span class="ui">手動操作</span> から始まります）。マイクの使用を許可してください。</li>
+    <li>状態が「🎤 待ち受け中」になったら話します。聞き取り中の文字が表示されます。</li>
+    <li>確認カードが出たら、内容を確認して <span class="ui">TAKE</span>（または <span class="say">テイク</span> と話す）。待機させるなら <span class="ui">Q登録</span>、やめるなら <span class="ui">取消</span>。</li>
+  </ol>
+  <ul>
+    <li><span class="ui">⚡ 自動送出</span> を ON にすると、選んだ 1Shot / 1Shotカードを確認カードを待たずに TAKE します（候補が近いときは確認カードで待ちます）。開くたびに OFF に戻ります。</li>
+    <li>音声優先で待ち受けるのは、同じブラウザの <b>1つのタブだけ</b>です。別のタブで使っているときは <span class="ui">🎤 このタブで音声優先を使う</span> で切り替えます。</li>
+    <li>「🧪 文字で試す」欄に文字を入れて <kbd>Enter</kbd> を押すと、話さずに認識結果の動きを確認できます。</li>
+    <li><span class="ui">🔤 ふりがな設定</span> で、チームカラーの追加の呼び方（例: えんじ）や CG の追加の呼び方を登録できます。ふりがな未登録の選手もここで確認できます。</li>
+  </ul>
+
+  <h3 id="voice-say">話し方の例</h3>
+  <table>
+    <tr><th>やりたいこと</th><th>話し方の例</th></tr>
+    <tr><td>選手の 1Shot（プロ2）</td><td><span class="say">13番 浅田</span> <span class="say">赤の13番</span> <span class="say">札幌創成 浅田 ワンショット</span></td></tr>
+    <tr><td>Today's / 通算ゴール</td><td><span class="say">浅田 トゥデイ</span> <span class="say">13番 通算</span></td></tr>
+    <tr><td>イエロー・レッド</td><td><span class="say">浅田 イエロー</span> <span class="say">13番 2枚目のイエロー</span> <span class="say">13番 レッド</span></td></tr>
+    <tr><td>選手交代</td><td><span class="say">創成 13番アウト 20番イン</span> <span class="say">13番に代わって20番</span>（2組言うと交代2枚）</td></tr>
+    <tr><td>気象</td><td><span class="say">気温22.3度 湿度81パーセント</span></td></tr>
+    <tr><td>得点者</td><td><span class="say">前半39分 創成 10番</span> <span class="say">前半40分プラス2分 帯広北 9番 PK</span></td></tr>
+    <tr><td>CG を出す</td><td><span class="say">大得点</span> <span class="say">スタッツ</span> <span class="say">創成フォーメーション</span> <span class="say">左控え</span></td></tr>
+  </table>
+  <p>チーム名で指定する CG（フォーメーション・控え選手）は、<span class="say">創成フォーメーション テイク</span> のように「テイク」を付けるとすぐ送出し、「スタンバイ」を付けると確認カードで待ちます。</p>
+
+  <h3 id="voice-keywords">Voice Keywords タブ</h3>
+  <span class="where">メニュー: Voice Keywords</span>
+  <ul>
+    <li><b>🎬 CG グラフィックス一覧:</b> キーワードを話すとその CG を TAKE します（ボタンの TAKE と同じ処理）。</li>
+    <li><b>⚙ 操作コマンド:</b> クリアや 1Shot のコメント切替などの操作です（<a href="#voice-commands">一覧</a>）。</li>
+    <li><b>👤 1Shot / 1Shotカード:</b> 選手名と一緒に話す CG の呼び方に、追加の呼び方を登録できます。</li>
+  </ul>
+  <table>
+    <tr><th>設定</th><th>内容</th></tr>
+    <tr><td>キーワード</td><td>読点「、」区切りで複数登録できます。ひらがな・カタカナ・漢字のどれでも使えます。<span class="ui">標準に戻す</span> で初期値に戻ります</td></tr>
+    <tr><td class="ui">確認なしで実行</td><td>ON: 話すとすぐ実行／OFF: 確認カードの TAKE・実行ボタンで実行</td></tr>
+    <tr><td class="ui">常にすぐ実行</td><td>TAKE・リスト操作・OAクリアは確認カードを操作するコマンドなので、常にすぐ実行します</td></tr>
+    <tr><td class="ui">使わない</td><td>その項目を音声で使わなくなります</td></tr>
+  </table>
+  <ul>
+    <li>上部の「🧪 試す」欄に言葉を入れると、どの項目に当たるかを確認できます。</li>
+    <li>同じキーワードが複数の項目にあると警告が出ます（長く一致したほう・一覧の上のほうが優先）。</li>
+    <li><span class="ui">💾 JSON に保存</span> / <span class="ui">📂 JSON を読み込む</span> で設定をファイルに保存・復元でき、<span class="ui">↺ すべて標準に戻す</span> で初期設定に戻せます。キーワード設定は全端末で共有されます。</li>
+  </ul>
+
+  <h3 id="voice-commands">操作コマンド一覧（標準のキーワード）</h3>
+  <table>
+    <tr><th>コマンド</th><th>標準のキーワード</th><th>動作</th></tr>
+    <tr><td>TAKE</td><td><span class="say">テイク</span> <span class="say">スーパー</span></td><td>今出ている確認カードを TAKE。<span class="pv">PV モード中</span>で PV モニターに CG があるときは ONAIR へ送出（<kbd>F1</kbd> と同じ）</td></tr>
+    <tr><td>OAクリア</td><td><span class="say">OAクリア</span> <span class="say">オンエアクリア</span></td><td>OA の CG を消す（小得点・タイマー・AT は残す）。PV モード中も OA を消す（<kbd>F3</kbd> と同じ）</td></tr>
+    <tr><td>リストに保存</td><td><span class="say">リストに保存して</span></td><td>今出ている確認カードを CG Queue List に登録</td></tr>
+    <tr><td>リストをスタンバイ</td><td><span class="say">リストをスタンバイして</span></td><td>CG Queue List の次の送出待ちの項目を確認カードに出す。もう一度言うとその次。送出は「テイク」</td></tr>
+    <tr><td>CGクリア</td><td><span class="say">CGクリア</span></td><td>小得点・タイマー・AT 以外を消す（<kbd>F4</kbd> と同じ）。PV モード中は PV モニターを消す</td></tr>
+    <tr><td>Allクリア</td><td><span class="say">オールクリア</span> <span class="say">全部消して</span></td><td>小得点・タイマー・AT も含めて全部消す</td></tr>
+    <tr><td>大得点 HIDE ／ 小得点 HIDE</td><td><span class="say">大得点ハイド</span> <span class="say">小得点ハイド</span></td><td>その CG を消す（小得点はタイマー・AT も消す）</td></tr>
+    <tr><td>得点者カットチェンジ</td><td><span class="say">カットチェンジ</span></td><td>大得点（得点者込み）の次の 4 件</td></tr>
+    <tr><td>CG キュー TAKE NEXT</td><td><span class="say">テイクネクスト</span></td><td>CG Queue List の TAKE NEXT</td></tr>
+    <tr><td>1Shot コメント切替</td><td><span class="say">2項目目</span> <span class="say">次のコメント</span></td><td>選択中の選手のプロ2コメントを切り替えて送出</td></tr>
+    <tr><td>1Shot 種類の切替</td><td><span class="say">プロ2に切り替え</span> <span class="say">トゥデイに切り替え</span> <span class="say">トータルに切り替え</span></td><td>選択中の選手で送出</td></tr>
+  </table>
+  <div class="note"><b>テイク・リスト操作の注意:</b> 「テイク」「リストに保存して」「リストをスタンバイして」は、<b>そのキーワードだけを話したとき</b>に反応します（「テイクして」は可）。「浅田 テイク」のように選手名と一緒に話すと選手の聞き取りになります。得点者と CG キーワードの確認カードはリストに保存できません。</div>
+  <div class="tip"><b>PV モードでの音声操作の流れ:</b> <span class="say">13番 浅田</span> →（確認カード）→ <span class="say">テイク</span> で PV モニターに表示 → 確認して <span class="say">テイク</span> で OA に送出 → 下げるときは <span class="say">OAクリア</span>。</div>
+
+  <h3 id="voice-tips">うまく認識させるコツ</h3>
+  <ul>
+    <li>選手・監督・コーチのふりがなを登録しておく（姓と名の間に空白）。</li>
+    <li>同じ背番号が両チームにいるときは、学校名・左右・チームカラーを付けて話す。</li>
+    <li>実況や周りの声を拾い続けると認識が遅くなるため、指示は短く区切って話す。</li>
+    <li>認識しにくい言葉は、Voice Keywords や 🔤 ふりがな設定で呼び方を追加する。</li>
+    <li>うまく動かないときは「手動操作」に戻せば、いつもどおりボタンで操作できます。</li>
+  </ul>
+</section>
+
+<footer>SoccerCast 操作説明書 ・ 2026年12月作成</footer>
+</main>
+</div>
+</body>
+</html>
