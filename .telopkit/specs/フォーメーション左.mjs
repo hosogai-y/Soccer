@@ -28,6 +28,15 @@ export default {
       },
       "children": [
         {
+          "type": "image",
+          "name": "フィールドベース",
+          "src": "../../フォーメーション左/img/HD2D_F01_new_FieldBaseL.png",
+          "x": 0,
+          "y": 784,
+          "w": 1920,
+          "h": 296
+        },
+        {
           "type": "group",
           "name": "チーム情報",
           "raw": {

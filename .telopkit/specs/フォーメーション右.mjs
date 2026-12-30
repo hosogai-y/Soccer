@@ -28,6 +28,15 @@ export default {
       },
       "children": [
         {
+          "type": "image",
+          "name": "フィールドベース",
+          "src": "../../フォーメーション右/img/HD2D_F01_new_FieldBaseR.png",
+          "x": 0,
+          "y": 784,
+          "w": 1920,
+          "h": 296
+        },
+        {
           "type": "group",
           "name": "PS11",
           "raw": {
