@@ -1,31 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSyncedState } from '@sdk/TelopHubSDK';
+import { ScheduledMatch, MATCH_SCHEDULE_KEY, parseSchedule, today } from '../utils/matchSchedule';
 
 /**
  * 試合の組み合わせリスト（Lineups の「当日OAチーム設定」）。
  * 試合日を指定して組み合わせを登録しておき、試合日を選ぶ → その日の試合リストから 1 試合を選ぶと、
  * OA 左右チーム（oa_left_team / oa_right_team）がその組み合わせになる。
+ * 起動時は、今日の日付の試合を自動で選ぶ（utils/matchSchedule の TodaysMatchAutoSelect）。
  * リストは全端末で共有（JSON 文字列で保存: SDK の状態マージは配列の削除を反映しないため）。
  */
-export type ScheduledMatch = { id: string, date: string, left: string, right: string, note?: string };
-
-const MATCH_SCHEDULE_KEY = 'match_schedule_json';
-
-const parseSchedule = (json: string | null | undefined): ScheduledMatch[] => {
-    if (typeof json !== 'string') return [];
-    try {
-        const v = JSON.parse(json);
-        return Array.isArray(v) ? v.filter(m => m && typeof m.date === 'string' && typeof m.left === 'string' && typeof m.right === 'string') : [];
-    } catch {
-        return [];
-    }
-};
-
-/** 今日の日付（YYYY-MM-DD・端末の時刻） */
-const today = () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
 const dateLabel = (date: string) => {
     const d = new Date(`${date}T00:00:00`);

@@ -9,6 +9,7 @@ import TeamSettings from './components/TeamSettings';
 import GlobalTimerManager from './components/GlobalTimerManager';
 import { ScorerCgSync } from './utils/useScorerCg';
 import { MatchupCgSync } from './utils/matchup';
+import { TodaysMatchAutoSelect } from './utils/matchSchedule';
 import DataManager from './components/DataManager';
 import VoiceKeywordSettingsPage from './components/VoiceKeywordSettings';
 import PvMonitor, { PvModeToggle, PvModeBanner } from './components/PvMonitor';
@@ -37,6 +38,7 @@ export default function App() {
             <GlobalTimerManager />
             <ScorerCgSync />
             <MatchupCgSync />
+            <TodaysMatchAutoSelect />
             <BigScorePkSync />
             <BigScoreStatusSync />
             <HashRouter>
