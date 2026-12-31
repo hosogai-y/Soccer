@@ -33,8 +33,18 @@ const MIRROR_SLOT_MAP: Record<string, string> = {
 
 type AssignTarget = { kind: 'starter'; slotId: string } | { kind: 'sub'; index: number };
 
+// 控え⇔スタメンの移動で、移動先を選んでいる選手
+type MovingPlayer = { from: AssignTarget['kind']; playerId: string };
+
+// useSyncedState の既定値。描画のたびに新しい {} を渡すと、これを見ている useEffect が毎回動いて
+// 画面が描画され続け、選手の選択が元に戻されてしまうので、同じオブジェクトを使い回す
+const NO_LEGACY_LINEUP: Record<string, string> = {};
+
+const BLANK_STARTERS: Record<string, string> = Object.fromEntries(FORMATION_SLOTS.map(slot => [slot.id, '']));
+
 const normalizeLineup = (l?: TeamLineup | null): TeamLineup => ({
-    starters: { ...(l?.starters || {}) },
+    // 共有ステートはオブジェクトを深くマージするので、空の枠も '' で持つ（キーが無いと、登録しても前の選手が残る）
+    starters: { ...BLANK_STARTERS, ...(l?.starters || {}) },
     subs: Array.from({ length: SUB_SLOT_COUNT }, (_, i) => l?.subs?.[i] || ''),
     ...(l?.formation ? { formation: { system: l.formation.system, positions: { ...l.formation.positions } } } : {}),
     // 交代反映で下がった選手は、Lineups で登録し直しても交代済みのまま
@@ -55,8 +65,8 @@ export default function LineupEditor() {
     // 登録済みメンバー（学校名ごと）。CGOperation の Starters / Subs とフォーメーション・控え選手CGはこれを使う
     const [teamLineups, setTeamLineups] = useSyncedState<Record<string, TeamLineup>>(TEAM_LINEUPS_KEY, {});
     // 旧形式のスタメン配置（未登録の学校の初期値として読み込むだけ）
-    const [legacyLeftLineup] = useSyncedState<Record<string, string>>('left_lineup', {});
-    const [legacyRightLineup] = useSyncedState<Record<string, string>>('right_lineup', {});
+    const [legacyLeftLineup] = useSyncedState<Record<string, string>>('left_lineup', NO_LEGACY_LINEUP);
+    const [legacyRightLineup] = useSyncedState<Record<string, string>>('right_lineup', NO_LEGACY_LINEUP);
 
     const teams = teamConfigs && teamConfigs.length > 0 ? teamConfigs : DEFAULT_TEAM_CONFIGS;
     const currentTargetTeam = teamMode === 'left' ? oaLeftTeam : oaRightTeam;
@@ -76,6 +86,10 @@ export default function LineupEditor() {
     const [draft, setDraft] = useState<TeamLineup>(emptyLineup());
     const [draftSchool, setDraftSchool] = useState<string>('');
     const [isDirty, setIsDirty] = useState(false);
+    const [movingState, setMoving] = useState<MovingPlayer | null>(null);
+    // 移動中の選手が元の側にいなくなったら（チーム切り替え・他端末での更新など）移動をやめたものとして扱う
+    const moving = movingState && (movingState.from === 'starter' ? Object.values(draft.starters) : draft.subs).includes(movingState.playerId)
+        ? movingState : null;
 
     // 対象校が変わったら、または未編集なら登録内容を読み込み直す
     useEffect(() => {
@@ -117,6 +131,7 @@ export default function LineupEditor() {
             return { ...prev, starters, subs };
         });
         setIsDirty(true);
+        setMoving(null);
     };
 
     // 陣形フォーメーション（未設定ならチーム設定の基本フォーメーションの標準配置）
@@ -175,13 +190,12 @@ export default function LineupEditor() {
         )) return;
         resetMatch(left, right);
         // 共有ステートはオブジェクトを深くマージするので、空にする枠は '' を明示して上書きする
-        const blankStarters = Object.fromEntries(FORMATION_SLOTS.map(slot => [slot.id, '']));
         setTeamLineups(prev => {
             const next = { ...(prev || {}) };
             Object.keys(next).forEach(school => {
                 next[school] = {
                     ...next[school],
-                    starters: blankStarters,
+                    starters: BLANK_STARTERS,
                     subs: Array(SUB_SLOT_COUNT).fill(''),
                     subbedOut: CLEARED_SUBBED_OUT,
                     updatedAt: Date.now()
@@ -212,6 +226,7 @@ export default function LineupEditor() {
     const handleResetDraft = () => {
         setDraft(registered ? normalizeLineup(registered) : emptyLineup());
         setIsDirty(false);
+        setMoving(null);
     };
 
     // Mirror Left lineup & formation onto Right team
@@ -276,6 +291,29 @@ export default function LineupEditor() {
             ))}
         </select>
     );
+
+    // 控え⇔スタメンの移動: 「控えへ」「スタメンへ」を押す → 反対側の枠で移動先を選ぶ。
+    // 移動先に選手がいれば入れ替わる（handleAssign と同じ動き）
+    const renderMoveButton = (value: string, target: AssignTarget) => {
+        if (moving && moving.from !== target.kind) {
+            return (
+                <button className="btn btn-warning" style={moveButtonStyle} onClick={() => handleAssign(target, moving.playerId)}>
+                    {value ? '⇄ 入れ替え' : 'ここへ移動'}
+                </button>
+            );
+        }
+        if (!value) return null;
+        if (moving?.playerId === value) {
+            return <button className="btn btn-warning" style={moveButtonStyle} onClick={() => setMoving(null)}>移動をやめる</button>;
+        }
+        return (
+            <button className="btn btn-secondary" style={moveButtonStyle} onClick={() => setMoving({ from: target.kind, playerId: value })}
+                title={`押したあと、${target.kind === 'starter' ? '控え' : 'スタメン'}側の枠で移動先を選びます（選手がいる枠なら入れ替え）`}>
+                {target.kind === 'starter' ? '控えへ' : 'スタメンへ'}
+            </button>
+        );
+    };
+    const movingPlayer = moving ? players?.find(p => p.id === moving.playerId) : undefined;
 
     const teamColor = teamMode === 'left' ? '#198754' : '#0dcaf0';
     const starterCount = FORMATION_SLOTS.filter(s => draft.starters[s.id]).length;
@@ -388,10 +426,17 @@ export default function LineupEditor() {
                 </div>
             </div>
 
+            {moving && (
+                <div style={{ marginBottom: 12, padding: '8px 14px', borderRadius: 8, border: '1px solid #f59e0b', background: 'rgba(245,158,11,0.15)' }}>
+                    <strong>{movingPlayer ? `#${movingPlayer.number} ${movingPlayer.name}` : '選手'}</strong> の移動先を、{moving.from === 'starter' ? '控え選手' : 'スターティングメンバー'}の枠から選んでください
+                </div>
+            )}
+
             {/* スタメン（2/3）と控え（1/3）を横並びにし、それぞれ見出しクリックで畳める */}
             <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
                 <CollapsiblePanel
                     flex="2 1 520px"
+                    forceOpen={moving?.from === 'sub'}
                     color={teamColor}
                     title={`${targetSchool} スターティングメンバー (${starterCount}/${FORMATION_SLOTS.length})`}
                     badges={<>
@@ -406,7 +451,10 @@ export default function LineupEditor() {
                     <div style={{ ...compactGrid, gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
                         {FORMATION_SLOTS.map(slot => (
                             <div key={slot.id} style={slotCardStyle}>
-                                <label className="form-label" style={{ fontWeight: 'bold' }}>{slotLabel(slot)}</label>
+                                <div className="flex-between" style={slotHeadStyle}>
+                                    <span className="form-label" style={{ fontWeight: 'bold', margin: 0 }}>{slotLabel(slot)}</span>
+                                    {renderMoveButton(draft.starters[slot.id] || '', { kind: 'starter', slotId: slot.id })}
+                                </div>
                                 {renderPlayerSelect(draft.starters[slot.id], { kind: 'starter', slotId: slot.id })}
                             </div>
                         ))}
@@ -415,6 +463,7 @@ export default function LineupEditor() {
 
                 <CollapsiblePanel
                     flex="1 1 260px"
+                    forceOpen={moving?.from === 'starter'}
                     color={teamColor}
                     title={`${targetSchool} 控え選手 (${subCount}/${SUB_SLOT_COUNT})`}
                     badges={
@@ -426,7 +475,10 @@ export default function LineupEditor() {
                     <div style={{ ...compactGrid, gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
                         {draft.subs.map((playerId, idx) => (
                             <div key={idx} style={slotCardStyle}>
-                                <label className="form-label" style={{ fontWeight: 'bold' }}>控え {idx + 1}</label>
+                                <div className="flex-between" style={slotHeadStyle}>
+                                    <span className="form-label" style={{ fontWeight: 'bold', margin: 0 }}>控え {idx + 1}</span>
+                                    {renderMoveButton(playerId, { kind: 'sub', index: idx })}
+                                </div>
                                 {renderPlayerSelect(playerId, { kind: 'sub', index: idx })}
                             </div>
                         ))}
@@ -473,16 +525,20 @@ export default function LineupEditor() {
 const badgeStyle: React.CSSProperties = { fontSize: '0.8rem', background: 'rgba(255,255,255,0.1)', padding: '2px 8px', borderRadius: 4 };
 const compactGrid: React.CSSProperties = { display: 'grid', gap: 10 };
 const slotCardStyle: React.CSSProperties = { background: 'rgba(0,0,0,0.2)', padding: 8, borderRadius: 8, borderLeft: '3px solid rgba(255,255,255,0.1)' };
+const slotHeadStyle: React.CSSProperties = { minHeight: 26, marginBottom: 4, gap: 6 };
+const moveButtonStyle: React.CSSProperties = { padding: '2px 8px', fontSize: '0.75rem', whiteSpace: 'nowrap' };
 
 // 見出しクリックで開閉するパネル（CGOperation の Subs と同じ ▼/▶ 操作）
-function CollapsiblePanel({ flex, color, title, badges, children }: {
+function CollapsiblePanel({ flex, color, title, badges, forceOpen, children }: {
     flex: string,
+    forceOpen?: boolean, // 畳んでいても開いて見せる（移動先を選ぶ間）
     color: string,
     title: string,
     badges?: React.ReactNode,
     children: React.ReactNode
 }) {
-    const [isOpen, setIsOpen] = useState(true);
+    const [openState, setIsOpen] = useState(true);
+    const isOpen = openState || !!forceOpen;
     return (
         <div className="glass-panel" style={{ flex, minWidth: 0 }}>
             <div
