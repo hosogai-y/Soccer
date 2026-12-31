@@ -30,7 +30,7 @@ export type TeamLineup = {
     starters: Record<string, string>; // slotId -> player.id
     subs: string[]; // 控え枠順の player.id（空枠は ''）
     formation?: FormationLayout; // 陣形（未設定ならチーム設定の基本フォーメーションの標準配置）
-    subbedOut?: string[]; // 交代反映でスタメンから控えに下がった player.id（控え一覧でグレー表示・再出場の候補から外す）
+    subbedOut?: string[]; // 交代反映でスタメンから控えに下がった player.id（控え一覧でグレー表示・控え選手CGに出さない・再出場の候補から外す）
     updatedAt?: number;
 };
 
@@ -209,11 +209,12 @@ export function sortSubsForCg(subs: Player[]): Player[] {
 
 /**
  * サブ下位置左のペイロード（ポジション帯の画像は選手のポジションから選ぶ。ColorRect など はチームカラー一式）。
- * 控えは sortSubsForCg の順に 選手名1 から詰めて入れ、残りの枠は空にする
+ * 控えは sortSubsForCg の順に 選手名1 から詰めて入れ、残りの枠は空にする。
+ * 交代でスタメンから下がった選手（subbedOut）は出さない
  */
 export function buildSubsPayload(lineup: TeamLineup | undefined, players: Player[], schoolLabel: string, colors: TeamColorSet) {
     const data: Record<string, string> = { '学校名': schoolLabel, ...teamColorKeys(colors) };
-    const subs = sortSubsForCg(registeredSubs(lineup, players));
+    const subs = sortSubsForCg(registeredSubs(lineup, players).filter(p => !lineup?.subbedOut?.includes(p.id)));
     for (let i = 0; i < SUB_SLOT_COUNT; i++) {
         const p = subs[i];
         const n = i + 1;
